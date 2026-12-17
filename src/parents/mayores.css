@@ -86,3 +86,6 @@ summary { font-weight: 700; min-height: 44px; display: flex; align-items: center
 .informe-tabla th { text-align: left; padding: 6px 12px 6px 0; width: 34%; color: var(--tinta-suave); font-weight: 700; vertical-align: top; }
 .informe-tabla td { padding: 6px 0; }
 .informe-tabla tr { border-bottom: 1px solid #f3ebe5; }
+.m-fotos { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
+.m-foto { margin: 0; display: grid; gap: 6px; width: 130px; }
+.m-foto img { width: 130px; height: 100px; object-fit: cover; border-radius: 12px; }

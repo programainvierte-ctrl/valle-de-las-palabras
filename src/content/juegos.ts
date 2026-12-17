@@ -88,3 +88,146 @@ export const TEXTOS_JUEGOS: string[] = [
   saltitos.inicio('Roco'), saltitos.reaccion, saltitos.normalizar,
   ...Object.values(sesion).map((f) => (typeof f === 'function' ? f('Lía') : f)), ...MISIONES,
 ]
+
+export const merienda = {
+  inicio: 'Preparamos la merienda · por turnos.',
+  turnoAdulto: ['Yo pongo · el plato azul.', 'Yo sirvo · una pera.', 'Yo pongo · una galleta.', 'Ahora · una fresa.'],
+  turnoNina: 'Ahora te toca a ti. · Espera y mírala.',
+  invitado: '¿Qué querrá merendar · tu invitado?',
+  final: 'Todos tienen merienda. · ¡Qué rica!',
+}
+
+export const veoVeo = {
+  inicio: 'Hay cosas escondidas · en el jardín.',
+  pistas: { gato: 'hace miau', perro: 'mueve la cola', pelota: 'es redonda', flor: 'huele bien', abeja: 'hace bzzz', pato: 'nada en el agua', sombrero: 'va en la cabeza', sol: 'da calor' } as Record<string, string>,
+  veoVeo: (pista: string) => `Veo, veo · una cosa que · ${pista}.`,
+  hueco: (cosa: string) => `Detrás de la maceta · hay un… ${cosa === 'flor' || cosa === 'pelota' || cosa === 'abeja' ? '' : ''}`.trim(),
+  hallazgo: (cosa: string) => `¡Anda · ${cosa === 'flor' || cosa === 'pelota' || cosa === 'abeja' ? 'una' : 'un'} ${cosa}!`,
+  final: 'Lo hemos encontrado todo.',
+}
+
+export const nenufares = {
+  inicio: 'La ranita quiere cruzar. · Quien tiene la concha · dice algo · o toca.',
+  turnoAdulto: (cosa: string) => `Mira · ${cosa}.`,
+  turnoNina: 'Tiene la concha. · Silencio y mirada.',
+  final: '¡La ranita ha cruzado!',
+  nota: 'Hablar sin concha no pasa nada: la concha solo marca el turno.',
+}
+
+export const ritmos = {
+  nombre: 'Los animales del estanque',
+  inicio: 'Los animales del estanque · van a pasear.',
+  tortuga: 'La tortuga · va lenta · lenta.',
+  conejo: 'El conejo · va ligero · saltando.',
+  pato: 'El pato · va balanceándose.',
+  siesta: '¿Quién se echa la siesta?',
+  nota: 'Imitadlo con el cuerpo. En este juego no se habla de cómo habla ella.',
+}
+
+export const caras = {
+  eventos: [
+    { id: 'miel', texto: 'A Roco · se le ha caído la miel.', emocion: 'triste', palabra: 'Roco está · un poco triste.' },
+    { id: 'flor', texto: 'Roco · ha encontrado una flor.', emocion: 'contento', palabra: 'Roco está · contento.' },
+    { id: 'ruido', texto: '¡Pum! · Un ruido en el bosque.', emocion: 'sorprendido', palabra: 'Roco está · sorprendido.' },
+    { id: 'torre', texto: 'Se ha caído · la torre de Roco.', emocion: 'enfadado', palabra: 'Roco está · un poco enfadado.' },
+  ],
+  abrazo: 'Roco se da · un abrazo de oso. · Y ya está mejor.',
+  // TODO(logopeda): el documento proponía también «soplar despacio una hoja». Se ha dejado fuera para no asociar el soplido con hablar.
+  final: 'Roco se siente bien · y vuelve a jugar.',
+}
+
+/** Cuento de Roco (juego 8): se lee narrado, sin imitar el atasco. */
+export const atasco = {
+  escenas: [
+    'Roco es el oso · más fuerte del valle. · Puede levantar un tronco · con una pata.',
+    'Un día · fue a la tienda de la abeja · a pedir miel.',
+    'Quiso decir «miel» · y la palabra · se le quedó atascada.',
+    'Sus amigos · le miraron con cariño · y esperaron.',
+    'Y la palabra salió. · Roco se rio: · «A veces mis palabras · van a saltitos. · No pasa nada».',
+    'Y se comió la miel · con sus amigos.',
+  ],
+  frasesOpcional: 'Yo siempre te espero.',
+  nota: 'Léelo narrado, sin imitar el atasco. La frase final es opcional.',
+}
+
+export const cartas = {
+  inicio: 'Chispa trae cartas. · ¿A qué casa las llevamos?',
+  hueco: 'Esta carta es · para…',
+  entrega: (quien: string) => `¡${quien} · está contento!`,
+  final: 'Todas las cartas · entregadas.',
+}
+
+export const tesoro = {
+  leer: 'Este es tu tesoro. · Cada flor · es un día · que hemos jugado juntos.',
+  comentario: '¿Cuál te gusta más?',
+}
+
+export const tienda = {
+  inicio: 'Abrimos la tiendecita. · Tú decides qué se vende.',
+  pedir: ['Quiero · un patito.', 'Quiero · un pan.', '¿Me das · una flor?', 'Quiero · una pelota.'],
+  pagar: 'Aquí tienes · una concha.',
+  cambio: 'Ahora · vendo yo.',
+  invitado: 'Tu invitado · quiere comprar.',
+  final: 'Cerramos la tienda. · ¡Hasta mañana!',
+}
+
+export const album = {
+  inicio: 'Vamos a ver · tus fotos.',
+  comentarios: ['Aquí estabas · tan contenta.', 'Mira · qué bonito.', 'Anda · me acuerdo de este día.'],
+  sinFotos: 'Aún no hay fotos. Podéis añadirlas en la Zona de mayores → Ajustes → Álbum.',
+}
+
+export const teatro = {
+  inicio: 'Se abre el telón.',
+  nota: 'Tu marioneta escucha más que habla. Sin guion: lo dirige ella.',
+  comentarios: ['Mi marioneta · te está escuchando.', 'Anda · qué pasa ahora.', 'Me encanta · esta historia.'],
+}
+
+export const misiones = {
+  espera: 'Roco espera aquí · con calma.',
+  vuelta: '¡Enséñaselo a Roco!',
+  nota: 'Sin tiempo límite. Hablad del objeto real.',
+}
+
+/** Cartas de los personajes (§11.1): cariño por el rato juntos, no por resultados. */
+export const CARTAS_PERSONAJES: { de: 'lia' | 'calma' | 'roco' | 'chispa'; texto: string }[] = [
+  { de: 'lia', texto: 'Hoy me ha encantado jugar contigo. Mis flores te mandan un beso.' },
+  { de: 'lia', texto: 'Gracias por ayudarme a elegir la ropa. Me siento muy guapa.' },
+  { de: 'lia', texto: 'He plantado una flor nueva pensando en ti. Es rosa, como te gusta.' },
+  { de: 'lia', texto: 'Qué bien lo pasamos juntas. Mañana te enseño mi jardín.' },
+  { de: 'lia', texto: 'Me gusta mucho cuando vienes al castillo. Es más bonito contigo.' },
+  { de: 'lia', texto: 'He guardado tu pegatina en un sitio especial. Gracias por venir.' },
+  { de: 'lia', texto: 'Hoy hemos merendado juntas. Ha sido la mejor merienda.' },
+  { de: 'lia', texto: 'Mi corona de hojas está más verde desde que juegas conmigo.' },
+  { de: 'calma', texto: 'Me ha gustado mucho contar el cuento contigo. Tienes muy buenas ideas.' },
+  { de: 'calma', texto: 'El estanque está más alegre cuando vienes. Gracias por el rato.' },
+  { de: 'calma', texto: 'He guardado tu cuento en mi caparazón. Lo leeré esta noche.' },
+  { de: 'calma', texto: 'Qué bien escuchas. Me encanta estar contigo.' },
+  { de: 'calma', texto: 'La ranita dice que eres su amiga. Y yo también.' },
+  { de: 'calma', texto: 'Hoy me he reído mucho. Vuelve cuando quieras.' },
+  { de: 'calma', texto: 'Mis gafas se han puesto contentas de verte. Gracias por jugar.' },
+  { de: 'roco', texto: 'Gracias por el puente. Es el más fuerte del valle.' },
+  { de: 'roco', texto: 'Te mando un abrazo de oso. Grande, grande.' },
+  { de: 'roco', texto: 'Hoy me lo he pasado genial contigo. Eres muy buena amiga.' },
+  { de: 'roco', texto: 'Me ha encantado que vinieras al bosque. Los árboles te saludan.' },
+  { de: 'roco', texto: 'He guardado un poco de miel para ti. Para la próxima vez.' },
+  { de: 'roco', texto: 'Contigo jugar es más divertido. Gracias por el rato.' },
+  { de: 'roco', texto: 'Mi bufanda dice que hoy ha sido un día bonito.' },
+  { de: 'chispa', texto: 'Hoy he volado muy contenta. Gracias por cantar conmigo.' },
+  { de: 'chispa', texto: 'Te dejo una estrella en el cielo del valle. Es tuya.' },
+  { de: 'chispa', texto: 'Me ha gustado mucho repartir cartas contigo. Eres una gran mensajera.' },
+  { de: 'chispa', texto: 'Las nubes dicen que eres muy simpática. Y yo también lo creo.' },
+  { de: 'chispa', texto: 'He hecho un rizo en el cielo pensando en ti.' },
+  { de: 'chispa', texto: 'Qué rato tan bonito. Vuelvo mañana con más estrellas.' },
+  { de: 'chispa', texto: 'Gracias por jugar conmigo. Me lo he pasado de maravilla.' },
+  { de: 'chispa', texto: 'Esta carta lleva un beso de dragoncita. Muy suave.' },
+]
+
+export const TEXTOS_FASE5: string[] = [
+  ...Object.values(merienda).flat(), veoVeo.inicio, ...Object.values(veoVeo.pistas).map(veoVeo.veoVeo), veoVeo.final,
+  ...['gato', 'flor'].map(veoVeo.hallazgo), nenufares.inicio, nenufares.turnoAdulto('una rana'), nenufares.turnoNina, nenufares.final, nenufares.nota,
+  ...Object.values(ritmos), ...caras.eventos.flatMap((e) => [e.texto, e.palabra]), caras.abrazo, caras.final,
+  ...atasco.escenas, atasco.frasesOpcional, cartas.inicio, cartas.hueco, cartas.entrega('Roco'), cartas.final,
+  ...Object.values(tesoro), ...Object.values(tienda).flat(), album.inicio, ...album.comentarios, teatro.inicio, ...teatro.comentarios,
+  misiones.espera, misiones.vuelta, ...CARTAS_PERSONAJES.map((c) => c.texto),
+]

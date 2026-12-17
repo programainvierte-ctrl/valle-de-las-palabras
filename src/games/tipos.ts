@@ -21,6 +21,8 @@ export interface ContextoJuego {
   terminar: () => void
   /** Celebración suave que acompaña al elogio del adulto. */
   celebrar: number
+  /** Hay un muñeco invitado hoy (§6.5). */
+  invitado: boolean
 }
 
 /** Cada juego es un módulo con la misma interfaz (§7.9). */
@@ -33,5 +35,7 @@ export interface ModuloJuego {
   /** Requiere además un interruptor que solo activa la logopeda. */
   interruptor?: 'saltitos'
   pegatina: string // id de pegatina
+  /** Dibujo para elegir el juego cuando un lugar tiene varios. */
+  icono?: string
   Componente: ComponentType<{ ctx: ContextoJuego }>
 }

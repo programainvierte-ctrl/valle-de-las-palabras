@@ -40,3 +40,53 @@
 .saltitos-cartas { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; max-width: 90vw; }
 .saltitos .saltitos-amigos + .saltitos-roco { margin: 0 20px; }
 @media (prefers-reduced-motion: reduce) { .saltitos-roco.brinca svg { animation: none; } }
+.merienda-mesa { position: absolute; top: 18%; left: 8%; right: 8%; display: flex; justify-content: space-around; align-items: flex-end; }
+.merienda-sitio { display: flex; flex-direction: column; align-items: center; }
+.merienda-plato { width: 150px; min-height: 54px; border-radius: 50%; background: #fff; box-shadow: var(--sombra); display: flex; justify-content: center; align-items: center; gap: 2px; }
+.merienda-cuchara { position: absolute; top: 58%; transition: left 1.5s var(--suave); }
+.merienda-cuchara.adulto { left: 20%; } .merienda-cuchara.nina { left: 66%; }
+.merienda-bandeja { position: absolute; bottom: 130px; display: flex; gap: 28px; }
+.veo-cosa { position: absolute; transform: translate(-50%, -50%); border: none; background: none; padding: 10px; min-width: 120px; min-height: 120px; }
+.veo-cosa > svg:first-child { transition: transform var(--lento) var(--suave); transform: translateY(30px) scale(0.85); }
+.veo-cosa.vista > svg:first-child { transform: translateY(-10px) scale(1.1); }
+.veo-mata { position: absolute; left: -10px; right: -10px; bottom: -6px; width: calc(100% + 20px); }
+.nenufares { display: flex; gap: 18px; align-items: center; }
+.nenufar { position: relative; border-radius: 50%; background: #8db36b; width: 128px; height: 128px; }
+.nenufar.siguiente { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.8), var(--sombra); }
+.rana { position: absolute; top: -40px; }
+.concha { position: absolute; bottom: 140px; transition: left 1.5s var(--suave); }
+.concha-adulto { left: 12%; } .concha-nina { left: 78%; }
+.ritmos { display: flex; gap: 60px; }
+.ritmo.dormido { opacity: 0.7; }
+.pasea { display: inline-block; animation: pasear var(--paso) var(--suave); }
+.pasea-conejo { animation-name: saltar; }
+@keyframes pasear { 0% { transform: translateX(0); } 50% { transform: translateX(60px); } 100% { transform: translateX(0); } }
+@keyframes saltar { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(20px, -30px); } 40% { transform: translate(40px, 0); } 60% { transform: translate(60px, -30px); } 80% { transform: translate(30px, 0); } }
+.caras-opciones { display: flex; flex-direction: column; gap: 20px; }
+.abrazo-oso { animation: abrazo 2s var(--suave) 2; }
+@keyframes abrazo { 50% { transform: scale(0.94, 1.03); } }
+.atasco-amigos { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .pasea, .abrazo-oso { animation: none; } }
+.cartas-centro { position: absolute; top: 14%; display: flex; align-items: center; gap: 10px; }
+.cartas-carta { position: relative; } .cartas-carta svg:last-child { position: absolute; left: 10px; top: 12px; }
+.cartas-casas { position: absolute; bottom: 130px; display: flex; gap: 60px; }
+.cartas-casa { border-radius: 40px 40px 24px 24px; }
+.tienda-puesto { position: absolute; top: 12%; width: 60%; }
+.tienda-toldo { width: 100%; height: auto; }
+.tienda-mostrador { min-height: 120px; background: #d9a55b; border-radius: 0 0 24px 24px; display: flex; gap: 10px; justify-content: center; align-items: center; padding: 10px; flex-wrap: wrap; }
+.tienda-productos { position: absolute; bottom: 130px; display: flex; gap: 14px; }
+.tienda-lado { position: absolute; right: 8%; top: 22%; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.tienda-conchas { display: flex; flex-wrap: wrap; width: 90px; gap: 3px; } .tienda-conchas i { width: 12px; height: 12px; border-radius: 50%; background: #fbd9e5; border: 2px solid #d96f98; }
+.tienda-cesta { display: flex; }
+.album-marco { padding: 26px; border-radius: 36px; }
+.album-foto { width: min(60vw, 640px); height: min(52dvh, 460px); display: grid; place-items: center; background: #fff; border-radius: 20px; overflow: hidden; }
+.album-foto img { width: 100%; height: 100%; object-fit: cover; }
+.teatro { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 60px; }
+.teatro-escenario { position: relative; width: min(70vw, 760px); height: 44dvh; border-radius: 24px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; gap: 40px; border: 14px solid #b07a4f; }
+.telon { position: absolute; top: 0; bottom: 0; width: 51%; background: repeating-linear-gradient(90deg, #d96f98 0 30px, #c45a85 30px 60px); transition: transform 2s var(--suave); }
+.telon.izq { left: 0; } .telon.der { right: 0; }
+.telon.izq.abierto { transform: translateX(-92%); } .telon.der.abierto { transform: translateX(92%); }
+.teatro-abrir { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.teatro-marioneta { background: transparent; box-shadow: none; }
+.teatro-caja { display: flex; gap: 12px; } .teatro-caja .fuera { opacity: 0.4; }
+.teatro-decorado { display: block; width: 64px; height: 64px; border-radius: 16px; }

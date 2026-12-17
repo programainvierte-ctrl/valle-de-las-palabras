@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio } from '../audio/engine'
-import { guardarAjustes } from '../data/db'
+import { guardarAjustes, db, hoy } from '../data/db'
 import { borrarTodo, diasDesde, guardarArchivoCopia, importar, validarCopia } from '../data/copia'
 import type { Ajustes } from '../data/modelo'
 import { ACERCA_DE, AVISO, BIENVENIDA } from '../content/mayores'
 import { FUENTES } from '../content/fuentes'
+import { juegosDisponibles } from '../games/registro'
+import { useLiveQuery } from 'dexie-react-hooks'
 
 export function AjustesPantalla({ ajustes, alRepasarBienvenida }: { ajustes: Ajustes; alRepasarBienvenida: () => void }) {
   const [msg, setMsg] = useState('')
@@ -62,6 +64,19 @@ export function AjustesPantalla({ ajustes, alRepasarBienvenida }: { ajustes: Aju
       </div>
 
       <div className="m-tarjeta">
+        <h3>Juegos</h3>
+        <p className="m-ayuda">Apaga los que hoy no le apetezcan. El Rincón Tranquilo siempre está.</p>
+        <div className="m-rejilla">
+          {juegosDisponibles({ ...ajustes, juegosDesactivados: [] }).filter((j) => j.id !== 'rincon').map((j) => (
+            <Interruptor key={j.id} texto={j.nombre} valor={!ajustes.juegosDesactivados.includes(j.id)}
+              alCambiar={(v) => g({ juegosDesactivados: v ? ajustes.juegosDesactivados.filter((x) => x !== j.id) : [...ajustes.juegosDesactivados, j.id] })} />
+          ))}
+        </div>
+      </div>
+
+      <FotosAlbum />
+
+      <div className="m-tarjeta">
         <h3>Nombres de los personajes</h3>
         <div className="m-rejilla">
           {(Object.keys(ajustes.nombresPersonajes) as (keyof Ajustes['nombresPersonajes'])[]).map((k) => (
@@ -111,5 +126,45 @@ export function Interruptor({ texto, valor, alCambiar }: { texto: string; valor:
       <span>{texto}</span>
       <input type="checkbox" role="switch" checked={valor} onChange={(e) => alCambiar(e.target.checked)} />
     </label>
+  )
+}
+
+/** Reduce la foto a 1200 px de lado como máximo para no llenar el iPad. Nunca sale de aquí. */
+async function reducir(f: File): Promise<Blob> {
+  try {
+    const img = await createImageBitmap(f)
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height))
+    const c = document.createElement('canvas')
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
+    c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height)
+    return await new Promise((r) => c.toBlob((b) => r(b ?? f), 'image/jpeg', 0.85))
+  } catch {
+    return f
+  }
+}
+
+function FotosAlbum() {
+  const fotos = useLiveQuery(() => db.fotos.toArray(), []) ?? []
+  const urls = useMemo(() => fotos.map((f) => URL.createObjectURL(f.blob)), [fotos])
+  useEffect(() => () => urls.forEach(URL.revokeObjectURL), [urls])
+  const entrada = useRef<HTMLInputElement>(null)
+  const anadir = async (lista: FileList | null) => {
+    for (const f of Array.from(lista ?? []).slice(0, 12)) await db.fotos.add({ fecha: hoy(), blob: await reducir(f), tipo: 'album' })
+  }
+  return (
+    <div className="m-tarjeta">
+      <h3>Fotos del álbum</h3>
+      <p className="m-ayuda">Fotos de la familia, de sus peluches o de vuestros paseos para el juego «El álbum». Se guardan solo en este iPad (y en la copia de seguridad).</p>
+      <div className="m-fotos">
+        {fotos.map((f, i) => (
+          <figure key={f.id} className="m-foto">
+            <img src={urls[i]} alt="" />
+            <button className="m-boton-sec" onClick={() => { if (confirm('¿Quitar esta foto del álbum?')) void db.fotos.delete(f.id!) }}>Quitar</button>
+          </figure>
+        ))}
+      </div>
+      <button className="m-boton" onClick={() => entrada.current?.click()}>Añadir fotos</button>
+      <input ref={entrada} type="file" accept="image/*" multiple hidden onChange={(e) => { void anadir(e.target.files); e.target.value = '' }} />
+    </div>
   )
 }

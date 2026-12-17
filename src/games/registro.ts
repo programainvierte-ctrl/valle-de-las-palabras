@@ -1,3 +1,14 @@
+import { moduloAlbum } from './album/Album'
+import { moduloAtasco } from './atasco/Atasco'
+import { moduloCaras } from './caras/Caras'
+import { moduloCartas } from './cartas/Cartas'
+import { moduloMerienda } from './merienda/Merienda'
+import { moduloMisiones } from './misiones/Misiones'
+import { moduloNenufares } from './nenufares/Nenufares'
+import { moduloRitmos } from './ritmos/Ritmos'
+import { moduloTeatro } from './teatro/Teatro'
+import { moduloTienda } from './tienda/Tienda'
+import { moduloVeoVeo } from './veoveo/VeoVeo'
 import type { Ajustes } from '../data/modelo'
 import { moduloArmario } from './armario/Armario'
 import { moduloCanta } from './canta/Canta'
@@ -8,7 +19,15 @@ import { moduloSaltitos } from './saltitos/Saltitos'
 import type { Lugar, ModuloJuego } from './tipos'
 
 /** Añadir un juego = añadir su carpeta y una línea aquí. */
-export const JUEGOS: ModuloJuego[] = [moduloArmario, moduloCuentos, moduloPuente, moduloCanta, moduloSaltitos, moduloRincon]
+export const JUEGOS: ModuloJuego[] = [
+  moduloArmario, moduloMerienda, moduloVeoVeo, // castillo
+  moduloCuentos, moduloNenufares, moduloRitmos, // estanque
+  moduloCaras, moduloAtasco, moduloPuente, // bosque
+  moduloCanta, moduloCartas, // nubes
+  moduloTienda, moduloAlbum, moduloTeatro, moduloMisiones, // plaza
+  moduloSaltitos, // con logopeda
+  moduloRincon,
+]
 
 /** Juegos que este enfoque y estos ajustes permiten. Las herramientas con logopeda nunca aparecen en el enfoque base. */
 export function juegosDisponibles(a: Pick<Ajustes, 'enfoque' | 'interruptores' | 'juegosDesactivados'>, todos = JUEGOS): ModuloJuego[] {

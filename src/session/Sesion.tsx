@@ -10,20 +10,25 @@ import type { Ajustes, Sesion as RegSesion } from '../data/modelo'
 import { cerrarDia, dibujoDePegatina, leerRecompensas, premiarJuego } from '../data/recompensas'
 import { Dibujo } from '../games/Dibujos'
 import { Escena, Tocable } from '../games/Escena'
-import { juegosDeLugar, juegosDisponibles } from '../games/registro'
+import { juegosDeLugar as juegosDeLugarBase, juegosDisponibles as disponiblesBase } from '../games/registro'
+import { atascoDisponible } from '../games/atasco/Atasco'
 import type { Lugar, ModuloJuego, Nivel, Propuesta } from '../games/tipos'
 import { CandadoAdulto } from '../parents/Cierre'
 import { pantallaDespierta } from '../platform/plataforma'
+import { Tesoro } from '../world/Tesoro'
+import { tesoro as TESORO } from '../content/juegos'
 import { Mapa, type Luz } from '../world/Mapa'
 import { guardarEstado, leerEstado, type EstadoSesion } from './estado'
 import { duracionSesion, nivelEfectivo, rutaDelDia } from './planificador'
 import './sesion.css'
 
-type Fase = 'saludo' | 'quien' | 'mapa' | 'elegir' | 'juego' | 'pegatina' | 'cierre'
+type Fase = 'saludo' | 'quien' | 'mapa' | 'elegir' | 'juego' | 'pegatina' | 'cierre' | 'tesoro'
 
 /** Una sesión de juego completa (§7.7). Nunca se corta un juego a medias. */
 export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSalir: () => void; alMayores: () => void }) {
   const restaurada = useMemo(() => leerEstado(), [])
+  const juegosDisponibles = (a: Ajustes) => disponiblesBase(a).filter((j) => j.id !== 'atasco' || atascoDisponible(!!est?.diaDificil))
+  const juegosDeLugar = (l: Lugar, a: Ajustes) => juegosDeLugarBase(l, a).filter((j) => j.id !== 'atasco' || atascoDisponible(!!est?.diaDificil))
   const [fase, setFase] = useState<Fase>(restaurada ? 'mapa' : 'saludo')
   const [est, setEst] = useState<EstadoSesion | null>(restaurada)
   const [lugar, setLugar] = useState<Lugar | null>(null)
@@ -115,7 +120,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
 
   const ctx = juego && est ? {
     nivel: est.nivel as Nivel, diaDificil: est.diaDificil, enfoque: ajustes.enfoque.tipo, nombres: ajustes.nombresPersonajes,
-    proponer: setPropuestas, terminar: terminarJuego, celebrar,
+    proponer: setPropuestas, terminar: terminarJuego, celebrar, invitado: est.invitado,
   } : null
 
   const franja = adulto && fase !== 'quien' && fase !== 'cierre' && (
@@ -137,13 +142,16 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
         <Quien ajustes={ajustes} sugerirDificil={sugerirDificil} usadoHoyMin={usadoHoyMin} alEmpezar={empezar} alSalir={alSalir} />
       )}
       {fase === 'mapa' && (
-        <Mapa luz={luz} ruta={soloRincon ? ['rincon'] : rutaLugares} soloRincon={soloRincon} estrellas={recompensas?.estrellas ?? 0} alElegir={elegirLugar} />
+        <Mapa luz={luz} ruta={soloRincon ? ['rincon'] : rutaLugares} soloRincon={soloRincon} estrellas={recompensas?.estrellas ?? 0} alElegir={elegirLugar} alTesoro={() => { setPropuestas([{ tipo: 'leer', texto: TESORO.leer }, { tipo: 'comentario', texto: TESORO.comentario }]); setFase('tesoro') }} />
+      )}
+      {fase === 'tesoro' && (
+        <Tesoro alVolver={() => setFase('mapa')} />
       )}
       {fase === 'elegir' && lugar && (
         <Escena lugar={lugar} alCasita={() => setFase('mapa')}>
           <div className="juego-fila">
             {juegosDeLugar(lugar, ajustes).map((j) => (
-              <Tocable key={j.id} etiqueta={j.nombre} alTocar={() => abrir(j)}><Dibujo id={j.id === 'saltitos' ? 'oso' : j.id === 'puente' ? 'arbol' : 'estrella'} tamano={200} /></Tocable>
+              <Tocable key={j.id} etiqueta={j.nombre} alTocar={() => abrir(j)}><Dibujo id={j.icono ?? (j.id === 'saltitos' ? 'oso' : j.id === 'puente' ? 'arbol' : j.id === 'armario' ? 'sombrero' : j.id === 'cuentos' ? 'luna' : j.id === 'canta' ? 'estrella' : 'flor')} tamano={170} /></Tocable>
             ))}
           </div>
         </Escena>

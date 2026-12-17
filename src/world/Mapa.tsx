@@ -16,8 +16,8 @@ const CIELO: Record<Luz, [string, string]> = {
 }
 
 /** El mapa del valle: cinco lugares y el Rincón Tranquilo. Elige ella. */
-export function Mapa({ luz = 'manana', alElegir, ruta = [], soloRincon = false, estrellas = 0 }: {
-  luz?: Luz; alElegir?: (l: Lugar) => void; ruta?: Lugar[]; soloRincon?: boolean; estrellas?: number
+export function Mapa({ luz = 'manana', alElegir, ruta = [], soloRincon = false, estrellas = 0, alTesoro }: {
+  luz?: Luz; alElegir?: (l: Lugar) => void; ruta?: Lugar[]; soloRincon?: boolean; estrellas?: number; alTesoro?: () => void
 }) {
   const [activo, setActivo] = useState<Lugar | null>(null)
   const tocar = (l: Lugar) => {
@@ -113,6 +113,11 @@ export function Mapa({ luz = 'manana', alElegir, ruta = [], soloRincon = false, 
       <Boton lugar="rincon" estilo={{ left: '82%', top: '72%' }} activo={activo === 'rincon'} alTocar={tocar} ruta={ruta.includes('rincon')} dormido={false}>
         <Luna />
       </Boton>
+      {alTesoro && (
+        <button className="lugar tesoro-boton" style={{ left: '5%', top: '84%' }} aria-label="Mi tesoro" onPointerDown={(e) => { if (e.isPrimary) { audio.toque(); alTesoro() } }}>
+          <Cofre />
+        </button>
+      )}
     </div>
   )
 }
@@ -151,6 +156,19 @@ function Luna() {
       <circle cx={60} cy={60} r={52} fill="#2e3a66" />
       <path d="M 74 30 A 32 32 0 1 0 74 90 A 24 24 0 1 1 74 30 Z" fill="#fdf1e6" />
       <circle cx={34} cy={36} r={3} fill="#f7dc7a" /><circle cx={90} cy={70} r={2.5} fill="#f7dc7a" />
+    </svg>
+  )
+}
+
+export function Cofre({ tamano = 110 }: { tamano?: number }) {
+  return (
+    <svg viewBox="0 0 120 100" width={tamano} height={tamano * 100 / 120} aria-hidden>
+      <rect x={14} y={40} width={92} height={50} rx={10} fill="#d9a55b" />
+      <path d="M 14 44 Q 14 12 60 12 Q 106 12 106 44 Z" fill="#f4a6c0" />
+      <rect x={14} y={40} width={92} height={8} fill="#b07a4f" />
+      <rect x={52} y={38} width={16} height={22} rx={4} fill="#f7dc7a" />
+      <circle cx={60} cy={52} r={3} fill="#b07a4f" />
+      <circle cx={30} cy={22} r={4} fill="#fff" opacity={0.7} />
     </svg>
   )
 }
