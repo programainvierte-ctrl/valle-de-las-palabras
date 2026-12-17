@@ -16,7 +16,7 @@ export async function sumarPractica(): Promise<void> {
 }
 
 /**
- * 12 · Bip habla a compás (solo enfoque Westmead). Tres escalones que abre la logopeda:
+ * 12 · Bip habla a compás (enfoque Westmead, o cualquier enfoque «con logopeda» si ella lo indica y se enciende su interruptor). Tres escalones que abre la logopeda:
  * imitar frases cortas, responder a dibujos y charlar. Pulso visual suave que se puede apagar.
  * Al terminar suma una práctica del día.
  */
@@ -60,5 +60,5 @@ function Compas({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloCompas: ModuloJuego = {
-  id: 'compas', nombre: T.nombre, lugar: 'plaza', niveles: [1, 2, 3, 4, 5], enfoques: ['westmead'], pegatina: 'estrella', icono: 'estrella', Componente: Compas,
+  id: 'compas', nombre: T.nombre, lugar: 'plaza', niveles: [1, 2, 3, 4, 5], enfoques: ['westmead', 'indirecto', 'lidcombe'], interruptor: 'compas', sinInterruptorEn: ['westmead'], pegatina: 'estrella', icono: 'robot', Componente: Compas,
 }

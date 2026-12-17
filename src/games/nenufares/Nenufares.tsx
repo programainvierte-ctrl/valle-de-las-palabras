@@ -3,14 +3,15 @@ import { audio } from '../../audio/engine'
 import { nenufares as T } from '../../content/juegos'
 import { Dibujo } from '../Dibujos'
 import { Escena, Tocable } from '../Escena'
+import { conArticulo, palabra, VOCABULARIO } from '../../content/vocabulario'
 import type { ContextoJuego, ModuloJuego } from '../tipos'
 
-const DIBUJOS = ['gato', 'pato', 'flor', 'sol', 'pelota', 'abeja']
-const NOMBRE: Record<string, string> = { gato: 'un gato', pato: 'un pato', flor: 'una flor', sol: 'el sol', pelota: 'una pelota', abeja: 'una abeja' }
+const NOMBRE = (id: string) => { const p = palabra(id); return p ? conArticulo(p) : id }
 
 /** 5 · Nenúfares: me toca, te toca. La concha pasa de mano en mano; hablar sin concha no se penaliza. */
 function Nenufares({ ctx }: { ctx: ContextoJuego }) {
-  const fila = useMemo(() => [...DIBUJOS].sort(() => Math.random() - 0.5), [])
+  // Seis dibujos del vocabulario, distintos cada vez.
+  const fila = useMemo(() => [...VOCABULARIO].sort(() => Math.random() - 0.5).slice(0, 6).map((p) => p.id), [])
   const [rana, setRana] = useState(-1)
   const [concha, setConcha] = useState<'adulto' | 'nina'>('adulto')
   const fin = rana >= fila.length - 1
@@ -19,17 +20,17 @@ function Nenufares({ ctx }: { ctx: ContextoJuego }) {
     if (fin) { audio.celebracion(); ctx.proponer([{ tipo: 'leer', texto: T.final }]); const t = setTimeout(ctx.terminar, 5000); return () => clearTimeout(t) }
     const sig = fila[rana + 1]
     ctx.proponer(concha === 'adulto'
-      ? [...(rana < 0 ? [{ tipo: 'leer' as const, texto: T.inicio }] : []), { tipo: 'comentario', texto: T.turnoAdulto(NOMBRE[sig]) }, { tipo: 'nota', texto: T.nota }]
+      ? [...(rana < 0 ? [{ tipo: 'leer' as const, texto: T.inicio }] : []), { tipo: 'comentario', texto: T.turnoAdulto(NOMBRE(sig)) }, { tipo: 'nota', texto: T.nota }]
       : [{ tipo: 'nota', texto: T.turnoNina }])
   }, [rana, concha]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const saltar = () => { if (fin) return; setRana((r) => r + 1); setConcha((c) => (c === 'adulto' ? 'nina' : 'adulto')) }
 
   return (
-    <Escena lugar="estanque" alCasita={ctx.terminar}>
+    <Escena lugar="estanque" alCasita={ctx.salir}>
       <div className="nenufares">
         {fila.map((d, i) => (
-          <Tocable key={d} etiqueta={NOMBRE[d]} alTocar={() => i === rana + 1 && saltar()} clase={`nenufar ${i === rana + 1 ? 'siguiente' : ''}`}>
+          <Tocable key={d} etiqueta={NOMBRE(d)} alTocar={() => i === rana + 1 && saltar()} clase={`nenufar ${i === rana + 1 ? 'siguiente' : ''}`}>
             <Dibujo id={d} tamano={70} />
             {rana === i && <span className="rana aparece" aria-hidden><Rana /></span>}
           </Tocable>
@@ -48,5 +49,5 @@ function Rana() {
 }
 
 export const moduloNenufares: ModuloJuego = {
-  id: 'nenufares', nombre: 'Nenúfares: me toca, te toca', lugar: 'estanque', niveles: [1, 2, 3], enfoques: 'todos', pegatina: 'pato', icono: 'pato', Componente: Nenufares,
+  id: 'nenufares', nombre: 'Nenúfares: me toca, te toca', lugar: 'estanque', niveles: [1, 2, 3], enfoques: 'todos', pegatina: 'pato', icono: 'rana', Componente: Nenufares,
 }

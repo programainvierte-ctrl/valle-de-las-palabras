@@ -12,3 +12,5 @@
   transition: background 3s linear; }
 .candado-cargando { background: var(--rosa); opacity: 1; }
 .boton-especial { margin-top: 6px; min-height: 56px; padding: 0 28px; border: none; border-radius: 28px; background: var(--noche); color: #fdf1e6; font-weight: 800; font-size: 19px; }
+
+.inicio-recordatorio { margin: 4px 0 0; max-width: 520px; text-align: center; font-size: 15px; color: var(--tinta-suave); }

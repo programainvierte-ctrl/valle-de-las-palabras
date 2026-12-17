@@ -14,7 +14,7 @@ function Misiones({ ctx }: { ctx: ContextoJuego }) {
     ctx.proponer(paso === 'carta' ? [{ tipo: 'leer', texto: mision }] : paso === 'espera' ? [{ tipo: 'leer', texto: T.espera }, { tipo: 'nota', texto: T.nota }] : [{ tipo: 'comentario', texto: T.vuelta }])
   }, [paso]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Escena lugar="plaza" alCasita={ctx.terminar} estilo={paso === 'espera' ? { filter: 'brightness(0.75)' } : undefined}>
+    <Escena lugar="plaza" alCasita={ctx.salir} estilo={paso === 'espera' ? { filter: 'brightness(0.75)' } : undefined}>
       {paso === 'carta' && (
         <div className="juego-fila">
           <Chispa pose="saludando" tamano={200} />
@@ -31,5 +31,5 @@ function Misiones({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloMisiones: ModuloJuego = {
-  id: 'misiones', nombre: 'Misiones fuera de la pantalla', lugar: 'plaza', niveles: [0, 1, 2, 3, 4, 5], enfoques: 'todos', pegatina: 'casa', icono: 'carta', Componente: Misiones,
+  id: 'misiones', nombre: 'Misiones fuera de la pantalla', lugar: 'plaza', niveles: [0, 1, 2, 3, 4, 5], enfoques: 'todos', pegatina: 'casa', icono: 'mapa', Componente: Misiones,
 }

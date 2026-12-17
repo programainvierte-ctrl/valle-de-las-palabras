@@ -38,7 +38,7 @@ export function juegosDisponibles(a: Pick<Ajustes, 'enfoque' | 'interruptores' |
     if (j.enfoques !== 'todos') {
       if (a.enfoque.tipo === 'base' || !j.enfoques.includes(a.enfoque.tipo) || !a.enfoque.activadoEl) return false
     }
-    if (j.interruptor && !a.interruptores[j.interruptor]) return false
+    if (j.interruptor && !a.interruptores[j.interruptor] && !j.sinInterruptorEn?.includes(a.enfoque.tipo)) return false
     return true
   })
 }

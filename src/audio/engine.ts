@@ -29,6 +29,10 @@ class MotorAudio {
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') void this.ctx?.resume()
       })
+      // iPadOS deja el sonido «interrumpido» tras bloquear la pantalla o una llamada: se reanuda con el siguiente toque.
+      const reanudar = () => { if (this.ctx && this.ctx.state !== 'running') void this.ctx.resume() }
+      document.addEventListener('touchend', reanudar, true)
+      document.addEventListener('click', reanudar, true)
     }
     if (this.ctx.state !== 'running') await this.ctx.resume()
   }
@@ -78,6 +82,21 @@ class MotorAudio {
   celebracion(): void {
     if (!this.efectos) return
     ;[0, 2, 4].forEach((i, n) => this.nota(PENTATONICA[i + 3], n * 0.22, 1.4, 0.3))
+  }
+
+  private ambienteT: number | null = null
+  /** Música de fondo muy suave: notas graves, sueltas y lentas. Respeta el interruptor «Música». */
+  ambiente(encender: boolean): void {
+    if (this.ambienteT !== null) { clearInterval(this.ambienteT); this.ambienteT = null }
+    if (!encender) return
+    let paso = 0
+    const frase = [0, 2, 4, 2, 1, 3, 4, 3] // sube y baja, siempre consonante
+    this.ambienteT = window.setInterval(() => {
+      if (!this.musica || !this.listo || document.visibilityState !== 'visible') return
+      const n = frase[paso++ % frase.length]
+      this.nota(PENTATONICA[n] / 2, 0, 3.2, 0.07)
+      if (paso % 4 === 0) this.nota(PENTATONICA[n + 2] / 2, 0.9, 3, 0.05)
+    }, 2600)
   }
 
   /** Campanita del final del Tiempo Especial. */

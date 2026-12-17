@@ -44,7 +44,7 @@ function Armario({ ctx }: { ctx: ContextoJuego }) {
   }
 
   return (
-    <Escena lugar="castillo" alCasita={ctx.terminar}>
+    <Escena lugar="castillo" alCasita={ctx.salir}>
       <div className="juego-fila">
         {!fin && par && <Tocable etiqueta={par[0].nombre} alTocar={() => elegir(par[0])} clase="aparece" key={par[0].id}><PrendaSola p={par[0]} /></Tocable>}
         <div key={giro} className="celebra" style={{ transition: 'transform 3s', transform: fin ? 'translateX(60vw)' : undefined }}>
@@ -60,5 +60,5 @@ function Armario({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloArmario: ModuloJuego = {
-  id: 'armario', nombre: 'El armario de Lía', lugar: 'castillo', niveles: [1, 2, 3], enfoques: 'todos', pegatina: 'corona', Componente: Armario,
+  id: 'armario', nombre: 'El armario de Lía', lugar: 'castillo', niveles: [1, 2, 3], enfoques: 'todos', pegatina: 'corona', icono: 'sombrero', Componente: Armario,
 }

@@ -4,12 +4,15 @@ import { audio } from '../audio/engine'
 import { Calma, Chispa, Lia, Roco } from '../characters'
 import { Franja } from '../coach/Franja'
 import { CARTAS_PERSONAJES, MISIONES, sesion as T } from '../content/juegos'
+import { comentario, type Momento } from '../content/comentarios'
+import { elogioPara } from '../content/elogios'
+import { textoObjetivo } from '../content/objetivos'
 import { contar, resumenFeedback } from '../data/logopeda'
 import { LIDCOMBE } from '../content/logopeda'
 import { db, hoy } from '../data/db'
 import { proponerDiaDificil } from '../data/estadisticas'
 import type { Ajustes, Sesion as RegSesion } from '../data/modelo'
-import { cerrarDia, dibujoDePegatina, leerRecompensas, premiarJuego } from '../data/recompensas'
+import { dibujoDePegatina, leerRecompensas, premiarJuego } from '../data/recompensas'
 import { Dibujo } from '../games/Dibujos'
 import { Escena, Tocable } from '../games/Escena'
 import { juegosDeLugar as juegosDeLugarBase, juegosDisponibles as disponiblesBase } from '../games/registro'
@@ -20,7 +23,7 @@ import { pantallaDespierta } from '../platform/plataforma'
 import { Tesoro } from '../world/Tesoro'
 import { tesoro as TESORO } from '../content/juegos'
 import { Mapa, type Luz } from '../world/Mapa'
-import { guardarEstado, leerEstado, type EstadoSesion } from './estado'
+import { anotarSesion, guardarEstado, leerEstado, type EstadoSesion } from './estado'
 import { duracionSesion, nivelEfectivo, rutaDelDia } from './planificador'
 import { RedDeSeguridad } from '../platform/RedDeSeguridad'
 import './sesion.css'
@@ -32,7 +35,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
   const restaurada = useMemo(() => leerEstado(), [])
   const juegosDisponibles = (a: Ajustes) => disponiblesBase(a).filter((j) => j.id !== 'atasco' || atascoDisponible(!!est?.diaDificil))
   const juegosDeLugar = (l: Lugar, a: Ajustes) => juegosDeLugarBase(l, a).filter((j) => j.id !== 'atasco' || atascoDisponible(!!est?.diaDificil))
-  const [fase, setFase] = useState<Fase>(restaurada ? 'mapa' : 'saludo')
+  const [fase, setFase] = useState<Fase>(restaurada ? (restaurada.registro !== undefined ? 'cierre' : 'mapa') : 'saludo')
   const [est, setEst] = useState<EstadoSesion | null>(restaurada)
   const [lugar, setLugar] = useState<Lugar | null>(null)
   const [juego, setJuego] = useState<ModuloJuego | null>(null)
@@ -49,9 +52,9 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
   }, []) ?? []
   const recompensas = useLiveQuery(() => leerRecompensas(), [])
 
-  useEffect(() => { void pantallaDespierta(true); return () => { void pantallaDespierta(false) } }, [])
+  useEffect(() => { void pantallaDespierta(true); audio.ambiente(true); return () => { void pantallaDespierta(false); audio.ambiente(false) } }, [])
   useEffect(() => { const t = setInterval(() => setAhora(Date.now()), 5000); return () => clearInterval(t) }, [])
-  useEffect(() => { guardarEstado(fase === 'cierre' ? null : est) }, [est, fase])
+  useEffect(() => { guardarEstado(est) }, [est, fase])
 
   const adulto = ajustes.adultos.find((a) => a.id === est?.adulto) ?? ajustes.adultos[0]
   const transcurrido = est ? ahora - est.inicio : 0
@@ -70,7 +73,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
       ? [{ tipo: 'leer', texto: T.atardecer }]
       : [
           ...(est?.diaDificil ? [{ tipo: 'objetivo' as const, texto: T.diaDificil }] : []),
-          ...(adulto?.objetivos.length ? [{ tipo: 'objetivo' as const, texto: adulto.objetivos[0] }] : []),
+          ...(adulto?.objetivos.length ? [{ tipo: 'objetivo' as const, texto: textoObjetivo(objetivoDeHoy(adulto.objetivos, est?.juegos.length ?? 0)) }] : []),
           { tipo: 'nota', texto: 'Elige ella. Lo que brilla es la ruta de hoy · pero todo está abierto.' },
           ...(est?.invitado ? [{ tipo: 'leer' as const, texto: T.invitadoSaludo }] : []),
         ])
@@ -91,7 +94,29 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
     if (js.length === 1) abrir(js[0])
     else setFase('elegir')
   }
-  const abrir = (j: ModuloJuego) => { terminando.current = false; setJuego(j); setPropuestas([]); setFase('juego') }
+  const abrir = (j: ModuloJuego) => { terminando.current = false; abiertoEn.current = Date.now(); nPropuestas.current = 0; setJuego(j); setPropuestas([]); setFase('juego') }
+  const abiertoEn = useRef(0)
+  const nPropuestas = useRef(0)
+  const nElogios = useRef(0)
+  /**
+   * Lo que el juego propone, más lo que acompaña siempre al adulto: de vez en cuando un elogio que describe
+   * lo que ella ha hecho y, al empezar cada juego, su objetivo de la semana. Las herramientas con logopeda llevan lo suyo.
+   */
+  const proponerEnJuego = (ps: Propuesta[]) => {
+    if (!juego || juego.id === 'compas' || juego.id === 'saltitos' || ps.length === 0) { setPropuestas(ps); return }
+    const n = nPropuestas.current++
+    const extra: Propuesta[] = []
+    if (n === 0 && adulto?.objetivos.length) extra.push({ tipo: 'objetivo', texto: textoObjetivo(objetivoDeHoy(adulto.objetivos, est?.juegos.length ?? 0)) })
+    const momento = MOMENTO_DE[juego.id]
+    if (momento && n > 0 && n % 2 === 0) extra.push({ tipo: 'comentario', texto: comentario(momento, n / 2 + (est?.juegos.length ?? 0)) })
+    if (n % 2 === 1 && !ps.some((p) => p.tipo === 'elogio')) extra.push({ tipo: 'elogio', texto: elogioPara(juego.id, nElogios.current++) })
+    setPropuestas([...ps, ...extra])
+  }
+  /** Casita a medias: si casi no se ha jugado, se vuelve al mapa sin más; si ya se ha jugado un rato, cuenta como jugado. */
+  const salirDelJuego = () => {
+    if (Date.now() - abiertoEn.current >= 45_000) { void terminarJuego(); return }
+    setJuego(null); setFase('mapa')
+  }
 
   const terminando = useRef(false)
   const terminarJuego = async () => {
@@ -109,6 +134,12 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
   const [carta, setCarta] = useState<(typeof CARTAS_PERSONAJES)[number] | null>(null)
   const cerrar = async () => {
     void pantallaDespierta(false)
+    // La sesión se anota ya: si cierran la app sin tocar «¿Qué tal ha ido?», el rato jugado no se pierde.
+    if (est && est.registro === undefined) {
+      const actual = { ...est, juegos: juego && !est.juegos.includes(juego.id) ? [...est.juegos, juego.id] : est.juegos }
+      const registro = await anotarSesion(actual)
+      setEst({ ...actual, registro })
+    }
     // De vez en cuando, un personaje le deja una carta que el adulto lee en voz alta (§11.1).
     if (Math.random() < 0.4) {
       const c = CARTAS_PERSONAJES[Math.floor(Math.random() * CARTAS_PERSONAJES.length)]
@@ -119,26 +150,22 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
   const lidcombe = ajustes.enfoque.tipo === 'lidcombe' && !!ajustes.enfoque.activadoEl
 
   const guardarSesion = async (valoracion: RegSesion['valoracion']) => {
-    if (est) {
-      await db.sesiones.add({
-        inicio: `${hoy(new Date(est.inicio))}T${new Date(est.inicio).toTimeString().slice(0, 8)}`, fin: new Date().toISOString(),
-        adulto: est.adulto, juegos: est.juegos, nivel: est.nivel, diaDificil: est.diaDificil, valoracion,
-      })
-      await cerrarDia(['color-capa', 'decorado-teatro', 'color-bufanda', 'flor-jardin'][est.juegos.length % 4])
-    }
+    if (est) await anotarSesion(est, Date.now(), valoracion)
     guardarEstado(null)
     alSalir()
   }
 
+  const nombrar = (pr: Propuesta): Propuesta => ({ ...pr, texto: conNombres(pr.texto, ajustes.nombresPersonajes) })
+
   const ctx = juego && est ? {
     nivel: est.nivel as Nivel, diaDificil: est.diaDificil, enfoque: ajustes.enfoque.tipo, nombres: ajustes.nombresPersonajes,
-    proponer: setPropuestas, terminar: terminarJuego, celebrar, invitado: est.invitado,
+    proponer: proponerEnJuego, terminar: terminarJuego, salir: salirDelJuego, celebrar, invitado: est.invitado,
     parametros: ajustes.enfoque.parametros ?? {}, interruptores: ajustes.interruptores,
   } : null
 
   const franja = adulto && fase !== 'quien' && fase !== 'cierre' && (
-    <Franja propuestas={propuestas} lado={adulto.lado} tamano={ajustes.tamanoFranja} marcador={ajustes.marcadorRitmo} sps={ajustes.silabasPorSegundo}
-      alElogiar={() => { setCelebrar((c) => c + 1); audio.celebracion(); if (lidcombe) void contar('elogio', 'sesion') }}
+    <Franja propuestas={propuestas.map(nombrar)} lado={adulto.lado} tamano={ajustes.tamanoFranja} marcador={ajustes.marcadorRitmo} sps={ajustes.silabasPorSegundo}
+      alElogiar={() => { setCelebrar((c) => c + 1); audio.celebracion(); if (lidcombe && fase === 'juego') void contar('elogio', 'sesion') }}
       alMantener={lidcombe && ajustes.interruptores.feedbackTartamudeo ? () => void contar('reconocer-tart', 'sesion') : undefined} />
   )
 
@@ -156,16 +183,16 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
         <Quien ajustes={ajustes} sugerirDificil={sugerirDificil} usadoHoyMin={usadoHoyMin} alEmpezar={empezar} alSalir={alSalir} />
       )}
       {fase === 'mapa' && (
-        <Mapa luz={luz} ruta={soloRincon ? ['rincon'] : rutaLugares} soloRincon={soloRincon} estrellas={recompensas?.estrellas ?? 0} alElegir={elegirLugar} alTesoro={() => { setPropuestas([{ tipo: 'leer', texto: TESORO.leer }, { tipo: 'comentario', texto: TESORO.comentario }]); setFase('tesoro') }} />
+        <Mapa luz={luz} ruta={soloRincon ? ['rincon'] : rutaLugares} soloRincon={soloRincon} estrellas={recompensas?.estrellas ?? 0} alElegir={elegirLugar} alTesoro={() => { setPropuestas([{ tipo: 'leer', texto: TESORO.leer }, { tipo: 'comentario', texto: TESORO.comentario }, { tipo: 'leer', texto: TESORO.colores }]); setFase('tesoro') }} />
       )}
       {fase === 'tesoro' && (
         <Tesoro alVolver={() => setFase('mapa')} />
       )}
       {fase === 'elegir' && lugar && (
         <Escena lugar={lugar} alCasita={() => setFase('mapa')}>
-          <div className="juego-fila">
+          <div className={`juego-fila ${juegosDeLugar(lugar, ajustes).length > 3 ? 'muchos' : ''}`}>
             {juegosDeLugar(lugar, ajustes).map((j) => (
-              <Tocable key={j.id} etiqueta={j.nombre} alTocar={() => abrir(j)}><Dibujo id={j.icono ?? (j.id === 'saltitos' ? 'oso' : j.id === 'puente' ? 'arbol' : j.id === 'armario' ? 'sombrero' : j.id === 'cuentos' ? 'luna' : j.id === 'canta' ? 'estrella' : 'flor')} tamano={170} /></Tocable>
+              <Tocable key={j.id} etiqueta={j.nombre} alTocar={() => abrir(j)}><Dibujo id={j.icono ?? 'flor'} tamano={juegosDeLugar(lugar, ajustes).length > 3 ? 130 : 170} /></Tocable>
             ))}
           </div>
         </Escena>
@@ -192,6 +219,25 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
       {fase !== 'quien' && fase !== 'cierre' && <CandadoAdulto alAbrir={() => { guardarEstado(est); alMayores() }} />}
     </>
   )
+}
+
+/** Qué tipo de comentario encaja en cada juego, para que el adulto comente en vez de preguntar. */
+const MOMENTO_DE: Record<string, Momento> = {
+  album: 'recordando', teatro: 'imaginando', puente: 'haciendo', 'veo-veo': 'mirando', tienda: 'jugando', misiones: 'jugando',
+  armario: 'mirando', cartas: 'haciendo', nenufares: 'jugando', merienda: 'haciendo', rincon: 'cerrando', caras: 'imaginando',
+}
+
+const objetivoDeHoy = (objetivos: string[], n: number) => objetivos[n % objetivos.length]
+
+const DE_SERIE = { lia: 'Lía', calma: 'Calma', roco: 'Roco', chispa: 'Chispa' } as const
+/** Si la familia ha cambiado los nombres de los personajes, la franja los usa también en los textos fijos. */
+export function conNombres(texto: string, nombres: Ajustes['nombresPersonajes']): string {
+  let t = texto
+  for (const k of Object.keys(DE_SERIE) as (keyof typeof DE_SERIE)[]) {
+    const nuevo = nombres[k]?.trim()
+    if (nuevo && nuevo !== DE_SERIE[k]) t = t.split(DE_SERIE[k]).join(nuevo)
+  }
+  return t
 }
 
 /** ¿Quién juega hoy? Pantalla para el adulto: perfil, nivel, día difícil e invitado. */

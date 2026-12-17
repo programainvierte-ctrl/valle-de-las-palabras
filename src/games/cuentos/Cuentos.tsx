@@ -20,10 +20,18 @@ function Cuentos({ ctx }: { ctx: ContextoJuego }) {
   const [completado, setCompletado] = useState(false)
   const escena: EscenaCuento | undefined = cuento.escenas[i]
   const fin = i >= cuento.escenas.length
+  const recuerdo = ctx.nivel >= 4
+  const laminas = cuento.escenas.filter((e) => e.tipo !== 'eleccion').map((e) => (e as { dibujo: string }).dibujo)
+  const tres = [laminas[0], laminas[Math.floor(laminas.length / 2)], laminas[laminas.length - 1]]
 
   useEffect(() => {
     setListo(false); setCompletado(false)
-    if (fin) { ctx.proponer([{ tipo: 'leer', texto: 'Y colorín colorado · este cuento · se ha acabado.' }]); const t = setTimeout(ctx.terminar, 7000); return () => clearTimeout(t) }
+    if (fin) {
+      // En N4 (varias frases) se quedan a la vista tres láminas por si quiere contarlo ella; nadie se lo pide.
+      ctx.proponer([{ tipo: 'leer', texto: 'Y colorín colorado · este cuento · se ha acabado.' }, ...(recuerdo ? [{ tipo: 'nota' as const, texto: 'Si le apetece, que te cuente ella el cuento con los dibujos. Tú escucha y asiente. Toca un dibujo para terminar.' }] : [])])
+      if (recuerdo) return
+      const t = setTimeout(ctx.terminar, 7000); return () => clearTimeout(t)
+    }
     const texto = sigue?.texto ?? escena!.texto
     ctx.proponer([
       { tipo: 'leer', texto },
@@ -43,9 +51,14 @@ function Cuentos({ ctx }: { ctx: ContextoJuego }) {
   const avanzar = () => { setSigue(null); setI((x) => x + 1) }
 
   return (
-    <Escena lugar="estanque" alCasita={ctx.terminar}>
+    <Escena lugar="estanque" alCasita={ctx.salir}>
       <div className="cuento">
         <div className="cuento-calma"><Calma pose={escena?.tipo === 'hueco' && !completado ? 'escuchando' : fin ? 'sonolienta' : 'neutra'} tamano={200} /></div>
+        {fin && recuerdo && (
+          <div className="juego-fila aparece">
+            {tres.map((d, k) => <Tocable key={k} etiqueta="Terminar el cuento" alTocar={ctx.terminar}><Dibujo id={d} tamano={150} /></Tocable>)}
+          </div>
+        )}
         {!fin && escena && (
           <div className="cuento-lamina aparece" key={`${i}-${sigue?.dibujo ?? ''}`}>
             {escena.tipo === 'eleccion' && !sigue ? (
@@ -69,5 +82,5 @@ function Cuentos({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloCuentos: ModuloJuego = {
-  id: 'cuentos', nombre: 'Los cuentos de Calma', lugar: 'estanque', niveles: [1, 2, 3, 4], enfoques: 'todos', pegatina: 'nenufar', Componente: Cuentos,
+  id: 'cuentos', nombre: 'Los cuentos de Calma', lugar: 'estanque', niveles: [1, 2, 3, 4], enfoques: 'todos', pegatina: 'nenufar', icono: 'libro', Componente: Cuentos,
 }

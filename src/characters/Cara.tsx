@@ -39,7 +39,15 @@ export function Cara({ x, y, pose, separacion = 26, tinta = '#4a3b47', mejillas 
       {pose === 'escuchando' &&
         ojos.map((ox) => <path key={`c${ox}`} d={`M ${ox - 4} -10 Q ${ox} -12 ${ox + 4} -10`} {...trazo} strokeWidth={2} />)}
 
+      {pose === 'triste' &&
+        ojos.map((ox) => <path key={`c${ox}`} d={`M ${ox - 5} ${ox < 0 ? -9 : -13} L ${ox + 5} ${ox < 0 ? -13 : -9}`} {...trazo} strokeWidth={2.4} />)}
+      {pose === 'enfadada' &&
+        ojos.map((ox) => <path key={`c${ox}`} d={`M ${ox - 6} ${ox < 0 ? -13 : -8} L ${ox + 6} ${ox < 0 ? -8 : -13}`} {...trazo} strokeWidth={3} />)}
+      {pose === 'triste' && <path d={`M ${separacion / 2 + 2} 7 q -3 7 0 9 q 3 -2 0 -9`} fill="#a9d3f0" />}
+
       {/* Boca */}
+      {pose === 'triste' && <path d="M -6 17 Q 0 11 6 17" {...trazo} />}
+      {pose === 'enfadada' && <path d="M -6 15 L 6 15" {...trazo} />}
       {pose === 'neutra' && <path d="M -5 13 Q 0 16 5 13" {...trazo} />}
       {pose === 'escuchando' && <path d="M -4 13 Q 0 15.5 4 13" {...trazo} />}
       {pose === 'saludando' && <path d="M -7 12 Q 0 19 7 12" {...trazo} />}

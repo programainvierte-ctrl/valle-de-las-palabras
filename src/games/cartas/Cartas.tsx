@@ -4,14 +4,14 @@ import { Calma, Chispa, Lia, Roco } from '../../characters'
 import { cartas as T } from '../../content/juegos'
 import { Dibujo } from '../Dibujos'
 import { Escena, Tocable } from '../Escena'
+import { VOCABULARIO } from '../../content/vocabulario'
 import type { ContextoJuego, ModuloJuego } from '../tipos'
 
-const CARTAS = ['pato', 'miel', 'flor', 'estrella', 'agua', 'arbol', 'castillo', 'nube']
 type Casa = 'lia' | 'calma' | 'roco' | 'chispa'
 
 /** 11 · Las cartas de Chispa: llevar cada carta a una casa. Cualquier casa vale; el destinatario sorpresa también se alegra. */
 function Cartas({ ctx }: { ctx: ContextoJuego }) {
-  const mazo = useMemo(() => [...CARTAS].sort(() => Math.random() - 0.5).slice(0, 5), [])
+  const mazo = useMemo(() => [...VOCABULARIO].sort(() => Math.random() - 0.5).slice(0, 5).map((p) => p.id), [])
   const [i, setI] = useState(0)
   const [contento, setContento] = useState<Casa | null>(null)
   const fin = i >= mazo.length
@@ -32,7 +32,7 @@ function Cartas({ ctx }: { ctx: ContextoJuego }) {
   const casa = (c: Casa, el: React.ReactNode) => <Tocable key={c} etiqueta={n[c]} alTocar={() => entregar(c)} clase="cartas-casa">{el}</Tocable>
 
   return (
-    <Escena lugar="nubes" alCasita={ctx.terminar}>
+    <Escena lugar="nubes" alCasita={ctx.salir}>
       <div className="cartas-centro">
         <Chispa pose={contento ? 'contenta' : 'saludando'} tamano={170} />
         {!fin && <div className="cartas-carta aparece" key={i}><Dibujo id="carta" tamano={90} /><Dibujo id={mazo[i]} tamano={70} /></div>}

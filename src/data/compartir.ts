@@ -8,4 +8,10 @@ export async function compartirArchivo(archivo: File): Promise<void> {
   descargar(archivo)
 }
 
-export const compartirTexto = (texto: string, nombre: string) => compartirArchivo(new File([texto], nombre, { type: 'text/plain' }))
+/** Comparte un texto (correo, mensajes, notas…). Sirve cuando imprimir no funciona en la app instalada. */
+export async function compartirTexto(texto: string, nombre: string): Promise<void> {
+  if (typeof navigator.share === 'function') {
+    try { await navigator.share({ text: texto, title: nombre.replace(/\.txt$/, '') }); return } catch (e) { if ((e as Error).name === 'AbortError') return }
+  }
+  return compartirArchivo(new File([texto], nombre, { type: 'text/plain' }))
+}

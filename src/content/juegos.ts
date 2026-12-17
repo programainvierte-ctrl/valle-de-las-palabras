@@ -73,7 +73,7 @@ export const sesion = {
   saludo: (lia: string) => `${lia} se despierta. · ¡Buenos días · valle!`,
   invitado: '¿Quién viene hoy a jugar? · Si quieres · trae a un muñeco.',
   invitadoSaludo: 'Hola · invitado. · Siéntate aquí · con nosotros.',
-  atardecer: 'Está atardeciendo. · Vamos al rincón · de las estrellas.',
+  atardecer: 'Ya salen las estrellas. · Vamos a su rincón · a verlas.',
   diaDificil: 'Hoy toca jugar y escuchar. Mañana será otro día.',
   pegatina: '¡Una pegatina · para el álbum!',
 }
@@ -89,6 +89,36 @@ export const MISIONES: string[] = [
   'Trae a tu peluche favorito · a ver el valle.',
   'Busca algo verde · como el bosque.',
   'Trae un libro · para Calma.',
+  'Busca algo suave · como una nube.',
+  'Trae un cojín · para que Roco se siente.',
+  'Busca algo amarillo · como el sol.',
+  'Trae un vaso · para darle agua a Lía.',
+  'Busca una cosa pequeñita · que quepa en tu mano.',
+  'Trae un zapato · y enséñaselo a Chispa.',
+  'Busca algo azul · como el estanque.',
+  'Trae una manta · para tapar a Calma.',
+  'Busca tu cepillo · y enséñaselo a Roco.',
+  'Trae una fruta · de la cocina.',
+  'Busca algo que brille · como una estrella.',
+  'Trae un gorro · para Lía.',
+  'Busca algo muy grande · y señálalo.',
+  'Trae un coche de juguete · para dar un paseo.',
+  'Busca una foto · de alguien que quieres.',
+  'Trae una pinza · o un clip · para Chispa.',
+  'Busca algo que huela bien · y huélelo con papá o mamá.',
+  'Trae dos calcetines · que sean iguales.',
+  'Busca algo de madera · y tócalo.',
+  'Trae una pelota · y hazla rodar.',
+  'Busca algo frío · y algo calentito.',
+  'Trae un muñeco · y preséntaselo a los amigos.',
+  'Busca una cosa roja · para la tienda.',
+  'Trae un cuento · y elige una página.',
+  'Busca algo que tenga botones.',
+  'Trae una toalla · y haz una capa.',
+  'Busca la ventana · y mira qué se ve.',
+  'Trae algo para dibujar · y haz un garabato para Roco.',
+  'Busca algo blando · para hacer una cama a tu peluche.',
+  'Dale un abrazo · a quien juega contigo.',
 ]
 
 function cap(s: string) { return s.charAt(0).toUpperCase() + s.slice(1) }
@@ -107,7 +137,7 @@ export const TEXTOS_JUEGOS: string[] = [
 
 export const merienda = {
   inicio: 'Preparamos la merienda · por turnos.',
-  turnoAdulto: ['Yo pongo · el plato azul.', 'Yo sirvo · una pera.', 'Yo pongo · una galleta.', 'Ahora · una fresa.'],
+  sirvo: (cosa: string) => `Yo sirvo · ${cosa}.`,
   turnoNina: 'Ahora te toca a ti. · Espera y mírala.',
   invitado: '¿Qué querrá merendar · tu invitado?',
   final: 'Todos tienen merienda. · ¡Qué rica!',
@@ -115,10 +145,6 @@ export const merienda = {
 
 export const veoVeo = {
   inicio: 'Hay cosas escondidas · en el jardín.',
-  pistas: { gato: 'hace miau', perro: 'mueve la cola', pelota: 'es redonda', flor: 'huele bien', abeja: 'hace bzzz', pato: 'nada en el agua', sombrero: 'va en la cabeza', sol: 'da calor' } as Record<string, string>,
-  veoVeo: (pista: string) => `Veo, veo · una cosa que · ${pista}.`,
-  hueco: (cosa: string) => `Detrás de la maceta · hay un… ${cosa === 'flor' || cosa === 'pelota' || cosa === 'abeja' ? '' : ''}`.trim(),
-  hallazgo: (cosa: string) => `¡Anda · ${cosa === 'flor' || cosa === 'pelota' || cosa === 'abeja' ? 'una' : 'un'} ${cosa}!`,
   final: 'Lo hemos encontrado todo.',
 }
 
@@ -176,11 +202,13 @@ export const cartas = {
 export const tesoro = {
   leer: 'Este es tu tesoro. · Cada flor · es un día · que hemos jugado juntos.',
   comentario: '¿Cuál te gusta más?',
+  colores: 'Si tocas a Lía o a Roco · cambian de color. · Cada día de juego · trae un color nuevo.',
 }
 
 export const tienda = {
   inicio: 'Abrimos la tiendecita. · Tú decides qué se vende.',
-  pedir: ['Quiero · un patito.', 'Quiero · un pan.', '¿Me das · una flor?', 'Quiero · una pelota.'],
+  pedir: (cosa: string) => `Quiero · ${cosa}.`,
+  elegir: (a: string, b: string) => `¿Te llevas ${a} · o ${b}?`,
   pagar: 'Aquí tienes · una concha.',
   cambio: 'Ahora · vendo yo.',
   invitado: 'Tu invitado · quiere comprar.',
@@ -240,10 +268,9 @@ export const CARTAS_PERSONAJES: { de: 'lia' | 'calma' | 'roco' | 'chispa'; texto
 ]
 
 export const TEXTOS_FASE5: string[] = [
-  ...Object.values(merienda).flat(), veoVeo.inicio, ...Object.values(veoVeo.pistas).map(veoVeo.veoVeo), veoVeo.final,
-  ...['gato', 'flor'].map(veoVeo.hallazgo), nenufares.inicio, nenufares.turnoAdulto('una rana'), nenufares.turnoNina, nenufares.final, nenufares.nota,
+  ...Object.values(merienda).map((f) => (typeof f === 'function' ? f('una pera') : f)), veoVeo.inicio, veoVeo.final, nenufares.inicio, nenufares.turnoAdulto('una rana'), nenufares.turnoNina, nenufares.final, nenufares.nota,
   ...Object.values(ritmos), ...caras.eventos.flatMap((e) => [e.texto, e.palabra]), caras.abrazo, caras.final,
   ...atasco.escenas, atasco.frasesOpcional, cartas.inicio, cartas.hueco, cartas.entrega('Roco'), cartas.final,
-  ...Object.values(tesoro), ...Object.values(tienda).flat(), album.inicio, ...album.comentarios, teatro.inicio, ...teatro.comentarios,
+  ...Object.values(tesoro), ...Object.values(tienda).map((f) => (typeof f === 'function' ? f('un pan', 'una pera') : f)), album.inicio, ...album.comentarios, teatro.inicio, ...teatro.comentarios,
   misiones.espera, misiones.vuelta, ...CARTAS_PERSONAJES.map((c) => c.texto),
 ]

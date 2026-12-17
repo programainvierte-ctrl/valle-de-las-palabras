@@ -19,13 +19,15 @@ export interface ContextoJuego {
   proponer: (p: Propuesta[]) => void
   /** El juego ha terminado: pegatina y vuelta al mapa. */
   terminar: () => void
+  /** Ha tocado la casita a medias: vuelta al mapa; solo hay pegatina si ya se ha jugado un rato. */
+  salir: () => void
   /** Celebración suave que acompaña al elogio del adulto. */
   celebrar: number
   /** Hay un muñeco invitado hoy (§6.5). */
   invitado: boolean
   /** Ajustes que fija la logopeda (solo en los enfoques «con logopeda»). */
   parametros: Record<string, unknown>
-  interruptores: { saltitos: boolean; estrategiasNina: boolean; feedbackTartamudeo: boolean }
+  interruptores: { saltitos: boolean; estrategiasNina: boolean; feedbackTartamudeo: boolean; compas?: boolean }
 }
 
 /** Cada juego es un módulo con la misma interfaz (§7.9). */
@@ -36,7 +38,9 @@ export interface ModuloJuego {
   niveles: Nivel[]
   enfoques: Enfoque[] | 'todos'
   /** Requiere además un interruptor que solo activa la logopeda. */
-  interruptor?: 'saltitos'
+  interruptor?: 'saltitos' | 'compas'
+  /** Enfoques en los que el juego forma parte del programa y no necesita el interruptor. */
+  sinInterruptorEn?: Enfoque[]
   pegatina: string // id de pegatina
   /** Dibujo para elegir el juego cuando un lugar tiene varios. */
   icono?: string

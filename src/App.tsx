@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db, hoy } from './data/db'
 import { audio } from './audio/engine'
+import { ponerColores } from './characters/colores'
 import { Lia } from './characters'
 import { mayores, paraNina } from './content/es'
 import { useAjustes } from './data/hooks'
@@ -8,7 +11,7 @@ import { CandadoAdulto } from './parents/Cierre'
 import { ZonaMayores } from './parents/ZonaMayores'
 import { HojaEstilo } from './screens/HojaEstilo'
 import { Sesion } from './session/Sesion'
-import { guardarEstado } from './session/estado'
+import { guardarEstado, recuperarSesionCaducada } from './session/estado'
 import { TiempoEspecial } from './special/TiempoEspecial'
 import { RedDeSeguridad } from './platform/RedDeSeguridad'
 import './app.css'
@@ -24,6 +27,13 @@ export default function App() {
 function Contenido() {
   const { ajustes, cargando } = useAjustes()
   const [pantalla, setPantalla] = useState<Pantalla>(() => (location.hash === '#estilo' ? 'estilo' : 'portada'))
+
+  useEffect(() => { void recuperarSesionCaducada() }, [])
+  const premios = useLiveQuery(() => db.recompensas.get('ella'), [])
+  useEffect(() => { ponerColores({ capa: premios?.capa, bufanda: premios?.bufanda }) }, [premios?.capa, premios?.bufanda])
+  // Recordatorio discreto para los adultos: a partir de las seis, si hoy no se ha anotado cómo ha hablado.
+  const anotadoHoy = useLiveQuery(async () => !!(await db.severidad.get(hoy())), [], true)
+  const recordar = !anotadoHoy && new Date().getHours() >= 18
 
   useEffect(() => {
     audio.musica = ajustes.musica
@@ -54,6 +64,7 @@ function Contenido() {
       <p className="inicio-saludo">{paraNina.saludoLia}</p>
       <button className="boton-jugar" onClick={jugar}>{mayores.botonJugar}</button>
       <button className="boton-especial" onClick={() => setPantalla('especial')}>Tiempo Especial · sin tablet</button>
+      {recordar && <p className="inicio-recordatorio">Para los mayores: hoy aún no habéis anotado cómo ha hablado. Es un toque en la Zona de mayores (mantened pulsado el candado).</p>}
       <CandadoAdulto alAbrir={() => setPantalla('mayores')} />
     </main>
   )
