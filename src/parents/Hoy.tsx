@@ -5,6 +5,7 @@ import type { Ajustes } from '../data/modelo'
 import { RegistroSR } from './RegistroSR'
 import { textoObjetivo } from '../content/objetivos'
 import { lunes } from './SemanaTE'
+import { Semana } from './Semana'
 
 export function Hoy({ ajustes }: { ajustes: Ajustes }) {
   const fecha = hoy()
@@ -20,6 +21,7 @@ export function Hoy({ ajustes }: { ajustes: Ajustes }) {
   const tesSemana = useLiveQuery(() => db.tiemposEspeciales.where('fecha').aboveOrEqual(lunes()).toArray(), []) ?? []
   return (
     <>
+      <Semana ajustes={ajustes} />
       <div className="m-tarjeta">
         <h3>Plan de hoy</h3>
         <ul className="m-lista">

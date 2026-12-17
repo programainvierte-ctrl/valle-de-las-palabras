@@ -90,3 +90,4 @@ summary { font-weight: 700; min-height: 44px; display: flex; align-items: center
 .m-foto { margin: 0; display: grid; gap: 6px; width: 130px; }
 .m-foto img { width: 130px; height: 100px; object-fit: cover; border-radius: 12px; }
 .m-area { width: 100%; font: inherit; border: 2px solid #e7d9d0; border-radius: 14px; padding: 10px; box-sizing: border-box; }
+.m-insignia { background: var(--rosa-suave); border-radius: 999px; padding: 8px 14px; font-weight: 600; }
