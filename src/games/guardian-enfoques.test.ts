@@ -16,6 +16,14 @@ describe('guardián de enfoques', () => {
     const sinFecha = { ...conInt, enfoque: { tipo: 'indirecto' as const } }
     expect(juegosDisponibles(sinFecha).map((j) => j.id)).not.toContain('saltitos')
   })
+  it('«Bip habla a compás» solo aparece en Westmead activado por la logopeda', () => {
+    const w = { ...AJUSTES_INICIALES, enfoque: { tipo: 'westmead' as const, activadoEl: '2026-12-17' } }
+    expect(juegosDisponibles(w).map((j) => j.id)).toContain('compas')
+    expect(juegosDisponibles({ ...w, enfoque: { tipo: 'westmead' as const } }).map((j) => j.id)).not.toContain('compas')
+    for (const t of ['lidcombe', 'indirecto'] as const) {
+      expect(juegosDisponibles({ ...AJUSTES_INICIALES, enfoque: { tipo: t, activadoEl: '2026-12-17' } }).map((j) => j.id)).not.toContain('compas')
+    }
+  })
   it('todo juego del enfoque base admite completarse sin hablar (declara un nivel ≤ 1 salvo los de conversación)', () => {
     for (const j of JUEGOS) expect(j.niveles.length).toBeGreaterThan(0)
   })

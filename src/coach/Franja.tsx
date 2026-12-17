@@ -14,9 +14,22 @@ const ETIQUETA: Record<Propuesta['tipo'], string> = {
  * - Tocar el texto = «ha terminado su turno»: respiro de 2 s y siguiente propuesta.
  * - Botón corazón = «acabo de elogiar»: celebración suave del personaje.
  */
-export function Franja({ propuestas, lado, tamano, marcador, sps, alElogiar }: {
+export function Franja({ propuestas, lado, tamano, marcador, sps, alElogiar, alMantener }: {
   propuestas: Propuesta[]; lado: Lado; tamano: number; marcador: boolean; sps: number; alElogiar: () => void
+  /** Solo Lidcombe con feedback de tartamudeo activado: pulsación mantenida = contador discreto, sin efecto en pantalla. */
+  alMantener?: () => void
 }) {
+  const largo = useRef<{ t?: number; hecho: boolean }>({ hecho: false })
+  const empezarPulsar = () => {
+    if (!alMantener) return
+    largo.current.hecho = false
+    largo.current.t = window.setTimeout(() => { largo.current.hecho = true; alMantener() }, 700)
+  }
+  const soltar = () => window.clearTimeout(largo.current.t)
+  const tocarCorazon = () => {
+    if (largo.current.hecho) { largo.current.hecho = false; return }
+    alElogiar()
+  }
   const [i, setI] = useState(0)
   const [respiro, setRespiro] = useState(false)
   const clave = propuestas.map((p) => p.texto).join('|')
@@ -39,7 +52,8 @@ export function Franja({ propuestas, lado, tamano, marcador, sps, alElogiar }: {
           </>
         )}
       </button>
-      <button className="franja-elogio" onClick={alElogiar} aria-label="Acabo de elogiar">♥</button>
+      <button className="franja-elogio" onClick={tocarCorazon} onPointerDown={empezarPulsar} onPointerUp={soltar} onPointerLeave={soltar} onPointerCancel={soltar}
+        onContextMenu={(e) => e.preventDefault()} aria-label="Acabo de elogiar">♥</button>
     </aside>
   )
 }

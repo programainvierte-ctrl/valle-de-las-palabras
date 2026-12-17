@@ -62,3 +62,22 @@ describe('estadísticas del registro de severidad', () => {
     expect(patrones(regs, porDiaSemana)).toHaveLength(1)
   })
 })
+
+import { criteriosFase2, resumenFeedback } from './logopeda'
+describe('herramientas con logopeda', () => {
+  const sr = (fecha: string, tipico: number) => ({ fecha, tipico, etiquetas: [] })
+  it('criterio de Fase 2: 7 días registrados, todos 0–1 y al menos cuatro a 0', () => {
+    const dias = ['2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17']
+    expect(criteriosFase2(dias.map((d, i) => sr(d, i < 4 ? 0 : 1)), '2026-12-17').cumple).toBe(true)
+    expect(criteriosFase2(dias.map((d, i) => sr(d, i < 3 ? 0 : 1)), '2026-12-17').cumple).toBe(false)
+    expect(criteriosFase2(dias.map((d, i) => sr(d, i === 0 ? 2 : 0)), '2026-12-17').cumple).toBe(false)
+    expect(criteriosFase2(dias.slice(1).map((d) => sr(d, 0)), '2026-12-17').cumple).toBe(false)
+  })
+  it('resumen de feedback: proporción de habla suave', () => {
+    const r = resumenFeedback([
+      { fecha: 'x', contexto: 'sesion', tipo: 'elogio', n: 8 }, { fecha: 'x', contexto: 'sesion', tipo: 'pregunta', n: 1 },
+      { fecha: 'x', contexto: 'sesion', tipo: 'reconocer-tart', n: 1 }, { fecha: 'x', contexto: 'natural', tipo: 'elogio', n: 3 },
+    ])
+    expect(r.suave).toBe(12); expect(r.tart).toBe(1); expect(r.naturales).toBe(3)
+  })
+})

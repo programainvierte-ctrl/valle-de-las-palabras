@@ -16,6 +16,7 @@ import { moduloCuentos } from './cuentos/Cuentos'
 import { moduloPuente } from './puente/Puente'
 import { moduloRincon } from './rincon/Rincon'
 import { moduloSaltitos } from './saltitos/Saltitos'
+import { moduloCompas } from './compas/Compas'
 import type { Lugar, ModuloJuego } from './tipos'
 
 /** Añadir un juego = añadir su carpeta y una línea aquí. */
@@ -26,6 +27,7 @@ export const JUEGOS: ModuloJuego[] = [
   moduloCanta, moduloCartas, // nubes
   moduloTienda, moduloAlbum, moduloTeatro, moduloMisiones, // plaza
   moduloSaltitos, // con logopeda
+  moduloCompas, // solo Westmead
   moduloRincon,
 ]
 

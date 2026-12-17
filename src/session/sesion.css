@@ -6,3 +6,4 @@
 .fiesta span:nth-child(3n) { background: var(--amarillo); } .fiesta span:nth-child(3n + 1) { background: var(--verde-agua); }
 @keyframes confeti { to { transform: translateY(110dvh) rotate(200deg); } }
 @media (prefers-reduced-motion: reduce) { .fiesta { display: none; } }
+.carta-personaje { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; display: flex; align-items: flex-end; gap: 10px; }

@@ -3,6 +3,7 @@ import { diasDesde } from '../data/copia'
 import { useSeveridad } from '../data/hooks'
 import type { Ajustes } from '../data/modelo'
 import { alHaberVersionNueva, aplicarVersionNueva, versionNueva } from '../platform/actualizacion'
+import { ConLogopeda } from './ConLogopeda'
 import { AjustesPantalla } from './AjustesPantalla'
 import { Evolucion } from './Evolucion'
 import { Hoy } from './Hoy'
@@ -25,6 +26,7 @@ export function ZonaMayores({ ajustes, alSalir, alRepasarBienvenida, alTiempoEsp
     { id: 'te', nombre: 'Tiempo Especial', render: () => <SemanaTE ajustes={ajustes} alEmpezar={alTiempoEspecial} /> },
     { id: 'aprende', nombre: 'Aprende', render: () => <Aprende /> },
     { id: 'informe', nombre: 'Informe', render: () => <Informe ajustes={ajustes} regs={regs} /> },
+    { id: 'logopeda', nombre: ajustes.enfoque.tipo !== 'base' && ajustes.enfoque.activadoEl ? 'Con logopeda' : 'Logopeda', render: () => <ConLogopeda ajustes={ajustes} regs={regs} /> },
     ...extra,
     { id: 'ajustes', nombre: 'Ajustes', render: () => <AjustesPantalla ajustes={ajustes} alRepasarBienvenida={alRepasarBienvenida} /> },
   ]

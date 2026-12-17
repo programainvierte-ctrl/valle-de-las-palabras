@@ -28,6 +28,7 @@ export function Hoy({ ajustes }: { ajustes: Ajustes }) {
               {' '}({tesSemana.filter((t) => t.adulto === a.id).length} de {a.metaSemanal} esta semana){a.objetivos[0] ? ` · Objetivo: ${textoObjetivo(a.objetivos[0])}` : ''}</li>
           ))}
           <li>Sesión de juego en el valle: {sesHoy.length ? 'hecha' : 'pendiente'}</li>
+          {ajustes.enfoque.tipo === 'indirecto' && ajustes.enfoque.activadoEl && ((ajustes.enfoque.parametros?.objetivosLogopeda as string[] | undefined) ?? []).map((o) => <li key={o}>Objetivo de la logopeda: {o}</li>)}
         </ul>
       </div>
       <RegistroSR adultos={ajustes.adultos} conLogopeda={ajustes.enfoque.tipo !== 'base'} />

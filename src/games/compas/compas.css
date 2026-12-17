@@ -1,0 +1,8 @@
+.compas { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 60px; }
+.compas-dibujo { background: rgba(255,255,255,.8); border-radius: 28px; padding: 18px; }
+.manivela-gira { animation: gira 1.2s linear; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.compas-pulso { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); display: flex; gap: 22px; }
+.compas-pulso span { width: 22px; height: 22px; border-radius: 50%; background: #f4a6c0; opacity: .25; animation: pulso 1.6s ease-in-out infinite; }
+@keyframes pulso { 0%, 100% { opacity: .25; transform: scale(1); } 12% { opacity: .9; transform: scale(1.25); } 30% { opacity: .25; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .manivela-gira, .compas-pulso span { animation: none; } }

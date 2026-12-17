@@ -3,7 +3,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { audio } from '../audio/engine'
 import { Calma, Chispa, Lia, Roco } from '../characters'
 import { Franja } from '../coach/Franja'
-import { MISIONES, sesion as T } from '../content/juegos'
+import { CARTAS_PERSONAJES, MISIONES, sesion as T } from '../content/juegos'
+import { contar, resumenFeedback } from '../data/logopeda'
+import { LIDCOMBE } from '../content/logopeda'
 import { db, hoy } from '../data/db'
 import { proponerDiaDificil } from '../data/estadisticas'
 import type { Ajustes, Sesion as RegSesion } from '../data/modelo'
@@ -22,7 +24,7 @@ import { guardarEstado, leerEstado, type EstadoSesion } from './estado'
 import { duracionSesion, nivelEfectivo, rutaDelDia } from './planificador'
 import './sesion.css'
 
-type Fase = 'saludo' | 'quien' | 'mapa' | 'elegir' | 'juego' | 'pegatina' | 'cierre' | 'tesoro'
+type Fase = 'saludo' | 'quien' | 'mapa' | 'elegir' | 'juego' | 'pegatina' | 'cierre' | 'tesoro' | 'carta'
 
 /** Una sesión de juego completa (§7.7). Nunca se corta un juego a medias. */
 export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSalir: () => void; alMayores: () => void }) {
@@ -101,10 +103,17 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
     setFase('pegatina')
   }
 
+  const [carta, setCarta] = useState<(typeof CARTAS_PERSONAJES)[number] | null>(null)
   const cerrar = async () => {
-    setFase('cierre')
     void pantallaDespierta(false)
+    // De vez en cuando, un personaje le deja una carta que el adulto lee en voz alta (§11.1).
+    if (Math.random() < 0.4) {
+      const c = CARTAS_PERSONAJES[Math.floor(Math.random() * CARTAS_PERSONAJES.length)]
+      setCarta(c); setPropuestas([{ tipo: 'leer', texto: c.texto }]); setFase('carta'); return
+    }
+    setFase('cierre')
   }
+  const lidcombe = ajustes.enfoque.tipo === 'lidcombe' && !!ajustes.enfoque.activadoEl
 
   const guardarSesion = async (valoracion: RegSesion['valoracion']) => {
     if (est) {
@@ -121,11 +130,13 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
   const ctx = juego && est ? {
     nivel: est.nivel as Nivel, diaDificil: est.diaDificil, enfoque: ajustes.enfoque.tipo, nombres: ajustes.nombresPersonajes,
     proponer: setPropuestas, terminar: terminarJuego, celebrar, invitado: est.invitado,
+    parametros: ajustes.enfoque.parametros ?? {}, interruptores: ajustes.interruptores,
   } : null
 
   const franja = adulto && fase !== 'quien' && fase !== 'cierre' && (
     <Franja propuestas={propuestas} lado={adulto.lado} tamano={ajustes.tamanoFranja} marcador={ajustes.marcadorRitmo} sps={ajustes.silabasPorSegundo}
-      alElogiar={() => { setCelebrar((c) => c + 1); audio.celebracion() }} />
+      alElogiar={() => { setCelebrar((c) => c + 1); audio.celebracion(); if (lidcombe) void contar('elogio', 'sesion') }}
+      alMantener={lidcombe && ajustes.interruptores.feedbackTartamudeo ? () => void contar('reconocer-tart', 'sesion') : undefined} />
   )
 
   return (
@@ -165,7 +176,15 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
           {pegatina.coleccionCompleta && <div className="fiesta" aria-hidden>{[...Array(12)].map((_, i) => <span key={i} style={{ left: `${8 + i * 7.5}%`, animationDelay: `${i * 0.3}s` }} />)}</div>}
         </Escena>
       )}
-      {fase === 'cierre' && <Cierre alGuardar={guardarSesion} />}
+      {fase === 'carta' && carta && (
+        <Escena lugar="castillo" alCasita={() => setFase('cierre')}>
+          <Tocable etiqueta="Carta" clase="carta-personaje aparece" alTocar={() => setFase('cierre')}>
+            {carta.de === 'lia' ? <Lia pose="contenta" tamano={220} /> : carta.de === 'calma' ? <Calma pose="contenta" tamano={220} /> : carta.de === 'roco' ? <Roco pose="contenta" tamano={230} /> : <Chispa pose="contenta" tamano={200} />}
+            <Dibujo id="carta" tamano={150} />
+          </Tocable>
+        </Escena>
+      )}
+      {fase === 'cierre' && <Cierre alGuardar={guardarSesion} lidcombe={lidcombe} />}
       {franja}
       {fase !== 'quien' && fase !== 'cierre' && <CandadoAdulto alAbrir={() => { guardarEstado(est); alMayores() }} />}
     </>
@@ -212,8 +231,10 @@ function Quien({ ajustes, sugerirDificil, usadoHoyMin, alEmpezar, alSalir }: {
 }
 
 /** Solo para el adulto: tarjeta de 10 segundos y misión del día. */
-function Cierre({ alGuardar }: { alGuardar: (v: RegSesion['valoracion']) => void }) {
+function Cierre({ alGuardar, lidcombe }: { alGuardar: (v: RegSesion['valoracion']) => void; lidcombe: boolean }) {
   const mision = useRef(MISIONES[Math.floor(Math.random() * MISIONES.length)]).current
+  const cs = useLiveQuery(() => db.feedback.where('fecha').equals(hoy()).toArray(), []) ?? []
+  const r = resumenFeedback(cs.filter((c) => c.contexto === 'sesion'))
   return (
     <main className="mayores quien">
       <h2>¿Qué tal ha ido?</h2>
@@ -227,6 +248,13 @@ function Cierre({ alGuardar }: { alGuardar: (v: RegSesion['valoracion']) => void
         <p style={{ fontSize: 22 }}>{mision.replace(/ · /g, ' ')}</p>
         <p className="m-ayuda">Sin prisa y sin tener que hablar: lo importante es hacerlo juntos.</p>
       </div>
+      {lidcombe && (
+        <div className="m-tarjeta">
+          <h3>Solo para ti: comentarios de hoy en las sesiones</h3>
+          <p>{r.suave} de habla suave · {r.tart} sobre atascos{r.proporcion !== null ? ` · ${Math.round(r.proporcion * 100)} % de habla suave` : ''}.</p>
+          <p className="m-ayuda">{LIDCOMBE.recordatorioProporcion}</p>
+        </div>
+      )}
     </main>
   )
 }

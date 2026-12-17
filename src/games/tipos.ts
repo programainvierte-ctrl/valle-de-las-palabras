@@ -23,6 +23,9 @@ export interface ContextoJuego {
   celebrar: number
   /** Hay un muñeco invitado hoy (§6.5). */
   invitado: boolean
+  /** Ajustes que fija la logopeda (solo en los enfoques «con logopeda»). */
+  parametros: Record<string, unknown>
+  interruptores: { saltitos: boolean; estrategiasNina: boolean; feedbackTartamudeo: boolean }
 }
 
 /** Cada juego es un módulo con la misma interfaz (§7.9). */

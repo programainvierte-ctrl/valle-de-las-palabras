@@ -54,6 +54,21 @@ export const saltitos = {
   palabras: ['gato', 'perro', 'pato', 'pan', 'mamá', 'papá', 'pelota', 'luna', 'casa', 'flor', 'sol', 'agua'],
 }
 
+export const compas = {
+  nombre: 'Bip habla a compás',
+  inicio: 'Bip da cuerda · a su manivela. · ¡Clic · clic · clic!',
+  nota: 'Hablad también a compás, como os ha enseñado la logopeda: sílabas enlazadas y entonación natural. Si acaba de atascarse, hoy no: elegid otro juego.',
+  // TODO(logopeda): frases y temas de cada escalón; la logopeda decide cuáles usar.
+  imitar: ['Mi gato come.', 'El sol sale.', 'Bip tiene cuerda.', 'Me gusta el pan.', 'La luna duerme.', 'El pato nada.'],
+  dibujos: [
+    { id: 'gato', frase: 'Es un gato.' }, { id: 'pato', frase: 'Es un pato.' }, { id: 'sol', frase: 'Sale el sol.' },
+    { id: 'pan', frase: 'Me como el pan.' }, { id: 'flor', frase: 'Una flor rosa.' }, { id: 'pelota', frase: 'Tiro la pelota.' },
+  ],
+  temas: ['¿Qué hemos merendado hoy?', '¿A qué jugamos en el parque?', '¿Cómo es tu peluche?', '¿Qué hace un perro?'],
+  elogio: '¡Qué bien a compás!',
+  fin: 'Bip se queda · sin cuerda. · ¡Hasta mañana!',
+}
+
 export const sesion = {
   saludo: (lia: string) => `${lia} se despierta. · ¡Buenos días · valle!`,
   invitado: '¿Quién viene hoy a jugar? · Si quieres · trae a un muñeco.',
@@ -86,6 +101,7 @@ export const TEXTOS_JUEGOS: string[] = [
   canta.inicio, canta.eco,
   rincon.inicio, ...rincon.comentarios, rincon.despedida,
   saltitos.inicio('Roco'), saltitos.reaccion, saltitos.normalizar,
+  compas.inicio, ...compas.imitar, ...compas.dibujos.map((d) => d.frase), ...compas.temas, compas.elogio, compas.fin,
   ...Object.values(sesion).map((f) => (typeof f === 'function' ? f('Lía') : f)), ...MISIONES,
 ]
 
