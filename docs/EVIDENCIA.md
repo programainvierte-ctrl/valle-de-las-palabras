@@ -14,8 +14,8 @@ No existe ningún estudio sobre esta app. Esta tabla relaciona cada pieza con la
 | 8 Veo veo, 11 Cartas, 16 Misiones | Juego compartido, comunicación no verbal válida | Pautas universales (§4.7) |
 | 10 Caras de Roco | Emociones y vocabulario emocional | Palin PCI; Mini-KIDS (aspectos socio-cognitivos) |
 | A Roco se le atascó una palabra | Normalizar los atascos en un cuento, como mucho una vez por semana | Mini-KIDS; RESTART-DCM (desensibilización) |
-| 17 Palabras a saltitos (solo con logopeda) | Atascos a propósito con humor | Mini-KIDS; RESTART-DCM |
-| 12 Bip habla a compás (solo Westmead) | Habla a compás en tres escalones, contador de prácticas, avisos ≤1/hora | Programa Westmead v1.3 (2023) |
+| 17 Palabras a saltitos (solo con logopeda, en cualquier enfoque confirmado y con su interruptor) | Atascos a propósito con humor | Mini-KIDS; RESTART-DCM |
+| 12 Bip habla a compás (Westmead, o con su interruptor si la logopeda lo indica) | Habla a compás en tres escalones, contador de prácticas, avisos ≤1/hora | Programa Westmead v1.3 (2023) |
 | 18 Rincón Tranquilo | Cierre con baja activación | Pautas universales |
 | Tiempo Especial | 5 min diarios de juego a solas, guiado por la niña | Palin PCI; RESTART-DCM |
 | Registro de severidad 0–10 y gráfico | Escala de severidad diaria de los padres | Programa Lidcombe |

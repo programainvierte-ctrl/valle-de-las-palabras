@@ -63,5 +63,5 @@ function PiezaDibujo({ p, clase }: { p: Pieza; clase?: string }) {
 }
 
 export const moduloPuente: ModuloJuego = {
-  id: 'puente', nombre: 'Construimos un puente', lugar: 'bosque', niveles: [0, 1, 2, 3], enfoques: 'todos', pegatina: 'tronco', Componente: Puente,
+  id: 'puente', nombre: 'Construimos un puente', lugar: 'bosque', niveles: [0, 1, 2, 3], enfoques: 'todos', pegatina: 'tronco', icono: 'puente', Componente: Puente,
 }

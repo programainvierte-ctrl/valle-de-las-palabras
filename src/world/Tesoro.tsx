@@ -3,7 +3,9 @@ import { COLECCIONES, RECOMPENSAS_INICIALES } from '../data/recompensas'
 import { db } from '../data/db'
 import { Dibujo } from '../games/Dibujos'
 import { Escena, Tocable } from '../games/Escena'
-import { Lia } from '../characters'
+import { Lia, Roco } from '../characters'
+import { coloresAbiertos, siguienteColor } from '../characters/colores'
+import { audio } from '../audio/engine'
 import type { Lugar } from '../games/tipos'
 import './tesoro.css'
 
@@ -17,6 +19,9 @@ const COLOR: Record<Lugar, string> = { castillo: '#fbe0ea', estanque: '#d7efe9',
 export function Tesoro({ alVolver }: { alVolver: () => void }) {
   const r = useLiveQuery(() => db.recompensas.get('ella'), []) ?? RECOMPENSAS_INICIALES
   const flores = r.flores.slice(-40)
+  // El cofre: cada sesión abre un color nuevo. Al tocar a Lía o a Roco cambian de color, y se quedan así en todo el valle.
+  const abiertos = coloresAbiertos(r.cofre.length)
+  const cambiar = (que: 'capa' | 'bufanda') => { audio.toque(); void db.recompensas.put({ ...r, [que]: siguienteColor(r[que], abiertos) }) }
   return (
     <Escena lugar="castillo" alCasita={alVolver}>
       <div className="tesoro aparece">
@@ -37,7 +42,8 @@ export function Tesoro({ alVolver }: { alVolver: () => void }) {
           })}
         </div>
         <div className="tesoro-jardin">
-          <Tocable etiqueta="Lía" alTocar={() => undefined}><Lia pose="contenta" tamano={150} /></Tocable>
+          <Tocable etiqueta="Cambiar el color de la capa de Lía" alTocar={() => cambiar('capa')}><Lia pose="contenta" tamano={150} /></Tocable>
+          <Tocable etiqueta="Cambiar el color de la bufanda de Roco" alTocar={() => cambiar('bufanda')}><Roco pose="contenta" tamano={150} /></Tocable>
           <div className="tesoro-flores">
             {flores.map((f, i) => <span key={f} className="tesoro-flor" style={{ animationDelay: `${i * 0.05}s` }}><Dibujo id="flor" tamano={58} /></span>)}
             {flores.length === 0 && <span className="tesoro-semilla" aria-hidden />}

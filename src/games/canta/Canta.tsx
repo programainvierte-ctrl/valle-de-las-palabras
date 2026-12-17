@@ -53,5 +53,5 @@ function Canta({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloCanta: ModuloJuego = {
-  id: 'canta', nombre: 'Canta con Chispa', lugar: 'nubes', niveles: [0, 1, 2], enfoques: 'todos', pegatina: 'nota', Componente: Canta,
+  id: 'canta', nombre: 'Canta con Chispa', lugar: 'nubes', niveles: [0, 1, 2], enfoques: 'todos', pegatina: 'nota', icono: 'campana', Componente: Canta,
 }

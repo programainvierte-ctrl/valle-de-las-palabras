@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, hoy } from './data/db'
 import { audio } from './audio/engine'
+import { ponerColores } from './characters/colores'
 import { Lia } from './characters'
 import { mayores, paraNina } from './content/es'
 import { useAjustes } from './data/hooks'
@@ -28,6 +29,8 @@ function Contenido() {
   const [pantalla, setPantalla] = useState<Pantalla>(() => (location.hash === '#estilo' ? 'estilo' : 'portada'))
 
   useEffect(() => { void recuperarSesionCaducada() }, [])
+  const premios = useLiveQuery(() => db.recompensas.get('ella'), [])
+  useEffect(() => { ponerColores({ capa: premios?.capa, bufanda: premios?.bufanda }) }, [premios?.capa, premios?.bufanda])
   // Recordatorio discreto para los adultos: a partir de las seis, si hoy no se ha anotado cómo ha hablado.
   const anotadoHoy = useLiveQuery(async () => !!(await db.severidad.get(hoy())), [], true)
   const recordar = !anotadoHoy && new Date().getHours() >= 18

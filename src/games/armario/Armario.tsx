@@ -60,5 +60,5 @@ function Armario({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloArmario: ModuloJuego = {
-  id: 'armario', nombre: 'El armario de Lía', lugar: 'castillo', niveles: [1, 2, 3], enfoques: 'todos', pegatina: 'corona', Componente: Armario,
+  id: 'armario', nombre: 'El armario de Lía', lugar: 'castillo', niveles: [1, 2, 3], enfoques: 'todos', pegatina: 'corona', icono: 'sombrero', Componente: Armario,
 }

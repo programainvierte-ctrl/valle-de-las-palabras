@@ -8,4 +8,4 @@
 | Workbox 7.4 (vía vite-plugin-pwa 2.0) | Funcionamiento sin conexión | MIT | 17/12/2026, package.json |
 
 Personajes, escenarios, iconos y sonidos: originales, dibujados en SVG y sintetizados con Web Audio para esta app.
-Los avatares de los adultos (🐱 🐶) son emojis del sistema del iPad: no se incluyen en la app.
+Los avatares de los adultos y los dibujos del vocabulario (frutas, animales, ropa…) son emojis del sistema del iPad: no se incluyen en la app ni se descargan.

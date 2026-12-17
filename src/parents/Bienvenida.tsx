@@ -80,7 +80,7 @@ export function Bienvenida({ inicial, alTerminar }: { inicial: Ajustes; alTermin
       {hayLogopeda === false && <p className="m-aviso">{RECOMENDACION_LOGOPEDA}</p>}
       {hayLogopeda === true && (
         <>
-          <p>Elegid el enfoque con ella. Si no estáis seguros, dejad el enfoque base: se puede cambiar en Ajustes.</p>
+          <p>Elegid el enfoque con ella. Si os ha pedido algo suelto (por ejemplo, jugar con una marioneta que se atasca a propósito, o hablar a compás) y no sabéis el nombre del programa, elegid «Indirecto con logopeda»: después, en la pestaña Logopeda, podréis encender cada cosa por separado. Si no os ha pedido nada concreto, dejad el enfoque base. Se puede cambiar en Ajustes.</p>
           {(Object.keys(ENFOQUES) as Enfoque[]).map((e) => (
             <button key={e} className={`m-opcion ${a.enfoque.tipo === e ? 'sel' : ''}`}
               onClick={() => { setConfirmado(e === 'base'); cambiar({ enfoque: { ...a.enfoque, tipo: e } }) }}>

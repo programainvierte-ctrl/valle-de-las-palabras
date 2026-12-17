@@ -43,14 +43,14 @@ function Saltitos({ ctx }: { ctx: ContextoJuego }) {
       <div className="saltitos">
         <div className="saltitos-amigos"><Lia pose="escuchando" tamano={130} /><Calma pose="escuchando" tamano={130} /></div>
         <Tocable etiqueta="Roco" alTocar={listo} clase={`saltitos-roco ${actual ? 'brinca' : ''}`}>
-          <Roco pose={actual ? 'contenta' : 'saludando'} tamano={260} />
+          <Roco pose={actual ? 'contenta' : 'saludando'} tamano={210} />
           {actual && <div className="saltitos-carta aparece"><Dibujo id={dibujoDe(actual)} tamano={90} /></div>}
         </Tocable>
         <div className="saltitos-amigos"><Chispa pose="escuchando" tamano={120} /></div>
       </div>
       <div className="saltitos-cartas">
         {cartas.filter((c) => !hechas.includes(c)).map((c) => (
-          <Tocable key={c} etiqueta={c} alTocar={() => elegir(c)}><Dibujo id={dibujoDe(c)} tamano={96} /></Tocable>
+          <Tocable key={c} etiqueta={c} alTocar={() => elegir(c)}><Dibujo id={dibujoDe(c)} tamano={78} /></Tocable>
         ))}
       </div>
     </Escena>
@@ -60,5 +60,5 @@ function Saltitos({ ctx }: { ctx: ContextoJuego }) {
 const dibujoDe = (p: string) => ({ 'mamá': 'mama', 'papá': 'papa' } as Record<string, string>)[p] ?? p
 
 export const moduloSaltitos: ModuloJuego = {
-  id: 'saltitos', nombre: 'Palabras a saltitos', lugar: 'bosque', niveles: [0, 1, 2, 3], enfoques: ['indirecto', 'lidcombe', 'westmead'], interruptor: 'saltitos', pegatina: 'muelle', Componente: Saltitos,
+  id: 'saltitos', nombre: 'Palabras a saltitos', lugar: 'bosque', niveles: [0, 1, 2, 3], enfoques: ['indirecto', 'lidcombe', 'westmead'], interruptor: 'saltitos', pegatina: 'muelle', icono: 'osito', Componente: Saltitos,
 }

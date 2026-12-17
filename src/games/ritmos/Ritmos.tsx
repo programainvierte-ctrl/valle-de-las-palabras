@@ -56,5 +56,5 @@ function Ritmos({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloRitmos: ModuloJuego = {
-  id: 'ritmos', nombre: T.nombre, lugar: 'estanque', niveles: [0, 1], enfoques: 'todos', pegatina: 'tortuga', icono: 'tortuga', Componente: Ritmos,
+  id: 'ritmos', nombre: T.nombre, lugar: 'estanque', niveles: [0, 1], enfoques: 'todos', pegatina: 'tortuga', icono: 'conejo', Componente: Ritmos,
 }

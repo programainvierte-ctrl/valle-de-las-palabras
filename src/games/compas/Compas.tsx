@@ -60,5 +60,5 @@ function Compas({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloCompas: ModuloJuego = {
-  id: 'compas', nombre: T.nombre, lugar: 'plaza', niveles: [1, 2, 3, 4, 5], enfoques: ['westmead', 'indirecto', 'lidcombe'], interruptor: 'compas', sinInterruptorEn: ['westmead'], pegatina: 'estrella', icono: 'estrella', Componente: Compas,
+  id: 'compas', nombre: T.nombre, lugar: 'plaza', niveles: [1, 2, 3, 4, 5], enfoques: ['westmead', 'indirecto', 'lidcombe'], interruptor: 'compas', sinInterruptorEn: ['westmead'], pegatina: 'estrella', icono: 'robot', Componente: Compas,
 }

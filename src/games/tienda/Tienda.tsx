@@ -1,21 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { audio } from '../../audio/engine'
 import { tienda as T } from '../../content/juegos'
 import { Dibujo } from '../Dibujos'
 import { Escena, Tocable } from '../Escena'
+import { conArticulo, delTema, palabra, type Tema } from '../../content/vocabulario'
 import type { ContextoJuego, ModuloJuego } from '../tipos'
 
-const PRODUCTOS = ['pan', 'flor', 'pelota', 'miel', 'sol', 'pato']
+const TEMAS_TIENDA: Tema[] = ['comida', 'juguetes', 'ropa']
 
 /** 13 · La tiendecita: ella decide qué se vende. Uno vende, la otra compra, y se cambian. Monedas de conchas. */
 function Tienda({ ctx }: { ctx: ContextoJuego }) {
+  // Seis productos de un tema (comida, juguetes o ropa), distintos cada vez.
+  const PRODUCTOS = useMemo(() => [...delTema(TEMAS_TIENDA[Math.floor(Math.random() * TEMAS_TIENDA.length)])].sort(() => Math.random() - 0.5).slice(0, 6).map((x) => x.id), [])
   const [puesto, setPuesto] = useState<string[]>([])
   const [cesta, setCesta] = useState<string[]>([])
   const [conchas, setConchas] = useState(0)
   const [vende, setVende] = useState<'nina' | 'adulto'>('nina')
   useEffect(() => { ctx.proponer([{ tipo: 'leer', texto: T.inicio }, ...(ctx.invitado ? [{ tipo: 'comentario' as const, texto: T.invitado }] : [])]) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const poner = (p: string) => { setPuesto((x) => (x.includes(p) ? x : [...x, p])); ctx.proponer([{ tipo: 'comentario', texto: T.pedir[puesto.length % T.pedir.length] }]) }
+  const poner = (p: string) => { setPuesto((x) => (x.includes(p) ? x : [...x, p])); ctx.proponer([{ tipo: 'comentario', texto: T.pedir(conArticulo(palabra(p)!)) }, ...(puesto.length >= 1 && !puesto.includes(p) ? [{ tipo: 'eleccion' as const, texto: T.elegir(conArticulo(palabra(puesto[puesto.length - 1])!), conArticulo(palabra(p)!)) }] : [])]) }
   const comprar = (p: string) => { setPuesto((x) => x.filter((y) => y !== p)); setCesta((c) => [...c, p]); ctx.proponer([{ tipo: 'comentario', texto: T.pagar }]) }
   const pagar = () => { setConchas((c) => c + 1); audio.nota(659.25, 0, 1, 0.3) }
   const cambiar = () => { setVende((v) => (v === 'nina' ? 'adulto' : 'nina')); ctx.proponer([{ tipo: 'comentario', texto: T.cambio }]) }
@@ -40,5 +43,5 @@ function Tienda({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloTienda: ModuloJuego = {
-  id: 'tienda', nombre: 'La tiendecita', lugar: 'plaza', niveles: [2, 3, 4, 5], enfoques: 'todos', pegatina: 'pan', icono: 'pan', Componente: Tienda,
+  id: 'tienda', nombre: 'La tiendecita', lugar: 'plaza', niveles: [2, 3, 4, 5], enfoques: 'todos', pegatina: 'pan', icono: 'tienda', Componente: Tienda,
 }

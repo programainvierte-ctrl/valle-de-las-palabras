@@ -114,7 +114,7 @@ export function Mapa({ luz = 'manana', alElegir, ruta = [], soloRincon = false, 
         <Luna />
       </Boton>
       {alTesoro && (
-        <button className="lugar tesoro-boton" style={{ left: '5%', top: '84%' }} aria-label="Mi tesoro" onPointerDown={() => { audio.toque(); alTesoro() }}>
+        <button className="lugar tesoro-boton" style={{ left: '7%', top: '76%' }} aria-label="Mi tesoro" onPointerDown={() => { audio.toque(); alTesoro() }}>
           <Cofre />
         </button>
       )}

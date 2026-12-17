@@ -69,7 +69,8 @@ function Lidcombe({ ajustes, regs, param }: { ajustes: Ajustes; regs: Severidad[
   const c = criteriosFase2(regs)
   const [giro, setGiro] = useState(0)
   const [noGusto, setNoGusto] = useState(false)
-  const una = (xs: string[]) => xs[giro % xs.length]
+  // Las frases usan las palabras que la familia ha acordado con la logopeda.
+  const una = (xs: string[]) => xs[giro % xs.length].replace(/a saltitos/g, vocab.saltitos || 'a saltitos').replace(/atascado/g, vocab.atascada || 'atascado').replace(/suave/gi, (m) => (vocab.suave ? (m[0] === 'S' ? vocab.suave.charAt(0).toUpperCase() + vocab.suave.slice(1) : vocab.suave) : m))
   return (
     <>
       <div className="m-tarjeta">

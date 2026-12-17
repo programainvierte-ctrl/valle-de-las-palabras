@@ -31,5 +31,5 @@ function Misiones({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloMisiones: ModuloJuego = {
-  id: 'misiones', nombre: 'Misiones fuera de la pantalla', lugar: 'plaza', niveles: [0, 1, 2, 3, 4, 5], enfoques: 'todos', pegatina: 'casa', icono: 'carta', Componente: Misiones,
+  id: 'misiones', nombre: 'Misiones fuera de la pantalla', lugar: 'plaza', niveles: [0, 1, 2, 3, 4, 5], enfoques: 'todos', pegatina: 'casa', icono: 'mapa', Componente: Misiones,
 }

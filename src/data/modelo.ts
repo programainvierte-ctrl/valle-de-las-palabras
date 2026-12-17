@@ -138,6 +138,9 @@ export interface Recompensas {
   prendas: string[]
   flores: string[] // fechas de días jugados
   cofre: string[]
+  /** Colores que ha elegido en su tesoro. */
+  capa?: string
+  bufanda?: string
 }
 
 export interface ContadorFeedback {

@@ -63,5 +63,5 @@ export function CaraEmocion({ e, tamano = 110 }: { e: Emocion; tamano?: number }
 }
 
 export const moduloCaras: ModuloJuego = {
-  id: 'caras', nombre: 'Las caras de Roco', lugar: 'bosque', niveles: [1, 2, 3], enfoques: 'todos', pegatina: 'miel', icono: 'miel', Componente: Caras,
+  id: 'caras', nombre: 'Las caras de Roco', lugar: 'bosque', niveles: [1, 2, 3], enfoques: 'todos', pegatina: 'miel', icono: 'corazon', Componente: Caras,
 }

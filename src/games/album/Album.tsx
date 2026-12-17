@@ -31,5 +31,5 @@ function Album({ ctx }: { ctx: ContextoJuego }) {
 }
 
 export const moduloAlbum: ModuloJuego = {
-  id: 'album', nombre: 'El álbum', lugar: 'plaza', niveles: [3, 4, 5], enfoques: 'todos', pegatina: 'sol', icono: 'casa', Componente: Album,
+  id: 'album', nombre: 'El álbum', lugar: 'plaza', niveles: [3, 4, 5], enfoques: 'todos', pegatina: 'sol', icono: 'camara', Componente: Album,
 }

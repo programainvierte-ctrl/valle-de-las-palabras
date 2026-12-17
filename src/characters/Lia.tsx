@@ -1,12 +1,15 @@
 import { Brazo, Personaje } from './Personaje'
 import { Cara, Zetas } from './Cara'
 import type { Pose } from './poses'
+import { useColores } from './colores'
 
 const PIEL = '#f6cfb0'
 const PELO = '#6b4a3a'
 
 /** Lía, la princesa jardinera: pelo corto y rizado, capa de retales, botas de agua y corona de hojas. */
 export function Lia({ pose = 'neutra', tamano, capa, botas, children }: { pose?: Pose; tamano?: number; capa?: string; botas?: string; children?: React.ReactNode }) {
+  const elegida = useColores().capa
+  capa = capa ?? elegida
   return (
     <Personaje pose={pose} tamano={tamano} titulo="Lía, la princesa jardinera">
       {() => (

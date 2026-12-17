@@ -13,14 +13,18 @@ export const LIDCOMBE = {
   ],
   // TODO(logopeda): revisar y sustituir por las frases que use la familia en consulta.
   frasesSuave: {
-    elogiar: ['¡Qué suave!', 'Eso ha sido muy suave.', '¡Muy bien dicho, suave!', 'Me ha encantado cómo lo has dicho.'],
-    preguntar: ['¿Ha sido suave?', '¿Ha salido suave esa?'],
-    reconocer: ['Eso ha sido suave.', 'Suave.'],
+    elogiar: [
+      '¡Qué suave!', 'Eso ha sido muy suave.', '¡Muy bien dicho, suave!', 'Me ha encantado cómo lo has dicho.', '¡Qué habla tan suave!',
+      'Eso ha salido suave, suave.', '¡Toma ya, qué suave!', 'Qué bien, todo suave.', 'Me gusta esa forma suave de contarlo.', '¡Otra frase suave!',
+      'Has dicho todo eso suave. ¡Bien!', 'Suave como una nube.', '¡Qué gusto oírlo tan suave!', 'Esa ha sido suave del todo.', '¡Bravo, suave!',
+    ],
+    preguntar: ['¿Ha sido suave?', '¿Ha salido suave esa?', '¿Tú crees que ha sido suave?', '¿Cómo ha salido, suave?', '¿Esa era suave?', '¿Ha ido suave la frase?'],
+    reconocer: ['Eso ha sido suave.', 'Suave.', 'Esa, suave.', 'Ha salido suave.', 'Todo suave.', 'Suave también.'],
   },
   // TODO(logopeda): solo aparecen si la logopeda activa el feedback de tartamudeo.
   frasesTartamudeo: {
-    reconocer: ['Eso ha sido un poco a saltitos.', 'Ahí se ha atascado un poquito.'],
-    autocorreccion: ['¿Lo puedes decir suave?'],
+    reconocer: ['Eso ha sido un poco a saltitos.', 'Ahí se ha atascado un poquito.', 'Esa palabra ha ido a saltitos.', 'Un saltito ahí.'],
+    autocorreccion: ['¿Lo puedes decir suave?', '¿Probamos esa palabra suave?', '¿Me lo cuentas suave?', '¿Esa, suave?'],
   },
   recordatorioProporcion: 'Los comentarios de habla suave deben ser muchísimo más frecuentes que los de atasco. En un estudio de sesiones reales fueron en torno a 9 de cada 10.',
   noGusto: 'Habéis anotado que no le ha gustado. Dejad ese tipo de comentario por ahora y contádselo a la logopeda en la próxima consulta.',

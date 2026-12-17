@@ -17,17 +17,41 @@ La app no tiene cuentas ni contraseñas, no graba nada y nada de lo que anotéis
 
 ## 2. Primeros pasos
 
-- La primera vez os aparece la **bienvenida**: quién juega (Mamá, Papá), cuánto rato y el enfoque. Elegid **Base** salvo que la logopeda os indique otro programa.
+- La primera vez os aparece la **bienvenida**: quién juega (Mamá, Papá), cuánto rato y el enfoque.
 - Para entrar en la **Zona de mayores**: mantened pulsado el **candado** de la esquina unos 3 segundos y resolved la suma.
 - En la Zona de mayores, la pestaña **Logopeda** tiene una nota que podéis enseñarle a vuestra logopeda.
+
+### Vuestro caso: lo que os ha pedido la logopeda
+
+Vuestra logopeda os ha pedido dos cosas. Así se preparan en la app:
+
+**La marioneta que se atasca a propósito**
+
+1. En la bienvenida (o en Zona de mayores → Ajustes → Familia, enfoque y tiempos → **Cambiar**), a la pregunta de si hay logopeda contestad **Sí**.
+2. Elegid **Indirecto con logopeda** y marcad la casilla **«Sí, nos lo ha indicado nuestra logopeda»**.
+3. Id a la pestaña **Con logopeda**. En la tarjeta **«Lo que os ha indicado la logopeda»**, encended **Marioneta con palabras a saltitos**.
+4. El juego aparece en el **Bosque** (el osito de peluche). La marioneta la movéis vosotros: ella se suma solo si quiere.
+5. Preguntadle a la logopeda **cómo** quiere que hagáis los atascos y con qué palabras. La app no lo decide por ella.
+
+**«Hablar con ritmo, despacito»**
+
+Esto puede significar dos cosas distintas. Preguntádselo antes de tocar nada:
+
+- Si quiere que **vosotros** habléis con calma y con pausas: no hay que encender nada. La franja de todos los juegos ya os marca las pausas con un punto (·) y una luz que avanza sin prisa.
+- Si quiere que **ella** hable marcando las sílabas (habla a compás): en la misma tarjeta, encended **Hablar a compás**. El juego de Bip aparece en la **Plaza** (el robot). Hacedlo solo como ella os enseñe.
+
+Las dos cosas se pueden tener encendidas a la vez.
 
 ## 3. Cómo es una tarde de juego
 
 1. Pulsad **Jugar**. Lía saluda. Elegid quién juega y qué nivel de frases (las primeras semanas, N1 o N2).
 2. En el mapa, ella elige adónde ir. Lo que brilla es la propuesta del día, pero todo está abierto.
-3. Abajo tenéis la **franja del adulto**: qué leer, comentar o esperar. Tocad el texto para pasar a la siguiente idea. El **♥** es para cuando la elogiéis: el personaje lo celebra.
+3. Abajo tenéis la **franja del adulto**: qué leer, comentar o esperar. Tocad el texto para pasar a la siguiente idea. De vez en cuando os propone un elogio y os recuerda vuestro objetivo de la semana. El **♥** es para cuando la elogiéis: el personaje lo celebra.
+   Si os sentáis a un lado del iPad, elegid ese lado en Ajustes: la franja se gira para que la leáis bien.
 4. Cuando empieza a anochecer, toca ir al **Rincón Tranquilo**. Después, una pregunta para vosotros (¿qué tal ha ido?) y una misión para hacer fuera de la pantalla.
 5. Con 10 minutos al día basta. Nunca hace falta que ella hable para avanzar.
+6. En el mapa, el **cofre** es su tesoro: las pegatinas y una flor por cada día jugado. Si toca a Lía o a Roco, les cambia el color de la capa y de la bufanda; cada día de juego trae un color nuevo.
+7. Si un día se os olvida anotar cómo ha hablado, en la pestaña **Hoy** podéis anotar cualquiera de los últimos siete días.
 
 ## 4. Acceso guiado (para que no salga de la app)
 
@@ -50,5 +74,6 @@ Cuando haya una versión nueva, al abrir la Zona de mayores veréis **«Hay una 
 ## 7. Si algo no va
 
 - **No se oye:** quitad el modo silencio del iPad y subid el volumen. Tocad Jugar de nuevo.
+- **El botón de imprimir o guardar en PDF no hace nada:** usad el botón **Enviar como texto** que hay al lado.
 - **Se ha quedado en blanco:** cerrad la app (deslizad hacia arriba) y abridla otra vez desde el icono.
 - **Lo he perdido todo:** restaurad la última copia (apartado 5).

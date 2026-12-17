@@ -4,6 +4,7 @@ import { audio } from '../audio/engine'
 import { Calma, Chispa, Lia, Roco } from '../characters'
 import { Franja } from '../coach/Franja'
 import { CARTAS_PERSONAJES, MISIONES, sesion as T } from '../content/juegos'
+import { comentario, type Momento } from '../content/comentarios'
 import { elogioPara } from '../content/elogios'
 import { textoObjetivo } from '../content/objetivos'
 import { contar, resumenFeedback } from '../data/logopeda'
@@ -106,6 +107,8 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
     const n = nPropuestas.current++
     const extra: Propuesta[] = []
     if (n === 0 && adulto?.objetivos.length) extra.push({ tipo: 'objetivo', texto: textoObjetivo(objetivoDeHoy(adulto.objetivos, est?.juegos.length ?? 0)) })
+    const momento = MOMENTO_DE[juego.id]
+    if (momento && n > 0 && n % 2 === 0) extra.push({ tipo: 'comentario', texto: comentario(momento, n / 2 + (est?.juegos.length ?? 0)) })
     if (n % 2 === 1 && !ps.some((p) => p.tipo === 'elogio')) extra.push({ tipo: 'elogio', texto: elogioPara(juego.id, nElogios.current++) })
     setPropuestas([...ps, ...extra])
   }
@@ -180,7 +183,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
         <Quien ajustes={ajustes} sugerirDificil={sugerirDificil} usadoHoyMin={usadoHoyMin} alEmpezar={empezar} alSalir={alSalir} />
       )}
       {fase === 'mapa' && (
-        <Mapa luz={luz} ruta={soloRincon ? ['rincon'] : rutaLugares} soloRincon={soloRincon} estrellas={recompensas?.estrellas ?? 0} alElegir={elegirLugar} alTesoro={() => { setPropuestas([{ tipo: 'leer', texto: TESORO.leer }, { tipo: 'comentario', texto: TESORO.comentario }]); setFase('tesoro') }} />
+        <Mapa luz={luz} ruta={soloRincon ? ['rincon'] : rutaLugares} soloRincon={soloRincon} estrellas={recompensas?.estrellas ?? 0} alElegir={elegirLugar} alTesoro={() => { setPropuestas([{ tipo: 'leer', texto: TESORO.leer }, { tipo: 'comentario', texto: TESORO.comentario }, { tipo: 'leer', texto: TESORO.colores }]); setFase('tesoro') }} />
       )}
       {fase === 'tesoro' && (
         <Tesoro alVolver={() => setFase('mapa')} />
@@ -189,7 +192,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
         <Escena lugar={lugar} alCasita={() => setFase('mapa')}>
           <div className={`juego-fila ${juegosDeLugar(lugar, ajustes).length > 3 ? 'muchos' : ''}`}>
             {juegosDeLugar(lugar, ajustes).map((j) => (
-              <Tocable key={j.id} etiqueta={j.nombre} alTocar={() => abrir(j)}><Dibujo id={j.icono ?? (j.id === 'saltitos' ? 'oso' : j.id === 'puente' ? 'arbol' : j.id === 'armario' ? 'sombrero' : j.id === 'cuentos' ? 'luna' : j.id === 'canta' ? 'estrella' : 'flor')} tamano={juegosDeLugar(lugar, ajustes).length > 3 ? 130 : 170} /></Tocable>
+              <Tocable key={j.id} etiqueta={j.nombre} alTocar={() => abrir(j)}><Dibujo id={j.icono ?? 'flor'} tamano={juegosDeLugar(lugar, ajustes).length > 3 ? 130 : 170} /></Tocable>
             ))}
           </div>
         </Escena>
@@ -216,6 +219,12 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
       {fase !== 'quien' && fase !== 'cierre' && <CandadoAdulto alAbrir={() => { guardarEstado(est); alMayores() }} />}
     </>
   )
+}
+
+/** Qué tipo de comentario encaja en cada juego, para que el adulto comente en vez de preguntar. */
+const MOMENTO_DE: Record<string, Momento> = {
+  album: 'recordando', teatro: 'imaginando', puente: 'haciendo', 'veo-veo': 'mirando', tienda: 'jugando', misiones: 'jugando',
+  armario: 'mirando', cartas: 'haciendo', nenufares: 'jugando', merienda: 'haciendo', rincon: 'cerrando', caras: 'imaginando',
 }
 
 const objetivoDeHoy = (objetivos: string[], n: number) => objetivos[n % objetivos.length]

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Calma, Chispa, Lia, Roco } from '../characters'
+import { palabra } from '../content/vocabulario'
 
 /** Dibujos sencillos de papel recortado para cuentos, cartas y elecciones. Todos originales. */
 const D: Record<string, ReactNode> = {
@@ -47,7 +48,11 @@ const PERSONAJES: Record<string, (t: number) => ReactNode> = {
 
 export function Dibujo({ id, tamano = 120 }: { id: string; tamano?: number }) {
   if (PERSONAJES[id]) return <>{PERSONAJES[id](tamano)}</>
-  return <svg viewBox="0 0 100 100" width={tamano} height={tamano} aria-hidden>{D[id] ?? D.estrella}</svg>
+  if (D[id]) return <svg viewBox="0 0 100 100" width={tamano} height={tamano} aria-hidden>{D[id]}</svg>
+  // Lo que no tiene dibujo propio usa el emoji del iPad, como una pegatina.
+  const p = palabra(id)
+  if (p) return <span className="dibujo-emoji" style={{ width: tamano, height: tamano, fontSize: tamano * 0.74 }} aria-hidden>{p.dibujo}</span>
+  return <svg viewBox="0 0 100 100" width={tamano} height={tamano} aria-hidden>{D.estrella}</svg>
 }
 
 export const DIBUJOS_DISPONIBLES = Object.keys(D)
