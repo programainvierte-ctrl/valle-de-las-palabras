@@ -6,7 +6,7 @@ import { Dibujo } from '../Dibujos'
 import { Escena, Tocable } from '../Escena'
 import type { ContextoJuego, ModuloJuego } from '../tipos'
 
-const COMIDA = ['pan', 'miel', 'flor', 'sol'] // pan, miel, «flor» de azúcar, galleta-sol
+const COMIDA = ['pan', 'pera', 'galleta', 'fresa'] // en el mismo orden que las frases del adulto
 const AMIGOS = ['lia', 'calma', 'roco', 'chispa'] as const
 
 /** 2 · La merienda del castillo: por turnos; la cuchara marca de quién es el turno. El de ella no caduca nunca. */
@@ -17,10 +17,9 @@ function Merienda({ ctx }: { ctx: ContextoJuego }) {
   const objetivo = AMIGOS.length * 2
   const fin = total >= objetivo
 
-  useEffect(() => { ctx.proponer([{ tipo: 'leer', texto: T.inicio }, { tipo: 'comentario', texto: T.turnoAdulto[0] }]) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (fin) { audio.celebracion(); ctx.proponer([{ tipo: 'leer', texto: T.final }]); const t = setTimeout(ctx.terminar, 6000); return () => clearTimeout(t) }
-    ctx.proponer(turnoNina ? [{ tipo: 'nota', texto: T.turnoNina }] : [{ tipo: 'comentario', texto: T.turnoAdulto[total % T.turnoAdulto.length] }, ...(ctx.invitado ? [{ tipo: 'eleccion' as const, texto: T.invitado }] : [])])
+    ctx.proponer(turnoNina ? [{ tipo: 'nota', texto: T.turnoNina }] : [...(total === 0 ? [{ tipo: 'leer' as const, texto: T.inicio }] : []), { tipo: 'comentario', texto: T.turnoAdulto[(total / 2) % T.turnoAdulto.length] }, ...(ctx.invitado ? [{ tipo: 'eleccion' as const, texto: T.invitado }] : [])])
   }, [turnoNina, fin]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const servir = (comida: string) => {
@@ -32,7 +31,7 @@ function Merienda({ ctx }: { ctx: ContextoJuego }) {
   const personaje = { lia: <Lia pose="contenta" tamano={120} />, calma: <Calma pose="contenta" tamano={120} />, roco: <Roco pose="contenta" tamano={130} />, chispa: <Chispa pose="contenta" tamano={110} /> }
 
   return (
-    <Escena lugar="castillo" alCasita={ctx.terminar}>
+    <Escena lugar="castillo" alCasita={ctx.salir}>
       <div className="merienda-mesa">
         {AMIGOS.map((a) => (
           <div key={a} className="merienda-sitio">

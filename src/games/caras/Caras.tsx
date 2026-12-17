@@ -7,6 +7,7 @@ import { Escena, Tocable } from '../Escena'
 import type { ContextoJuego, ModuloJuego } from '../tipos'
 
 type Emocion = 'contento' | 'triste' | 'sorprendido' | 'enfadado'
+const POSE_EMOCION = { contento: 'contenta', triste: 'triste', sorprendido: 'sorprendida', enfadado: 'enfadada' } as const
 const EVENTO_DIBUJO: Record<string, string> = { miel: 'miel', flor: 'flor', ruido: 'estrella', torre: 'casa' }
 
 /** 7 · Las caras de Roco: nombrar emociones y una forma de calmarse (abrazo de oso). Cualquier cara que elija vale. */
@@ -34,9 +35,9 @@ function Caras({ ctx }: { ctx: ContextoJuego }) {
   }
 
   return (
-    <Escena lugar="bosque" alCasita={ctx.terminar}>
+    <Escena lugar="bosque" alCasita={ctx.salir}>
       <div className="juego-fila">
-        <div className={paso === 'abrazo' ? 'abrazo-oso' : ''}><Roco pose={!ev ? 'contenta' : paso === 'abrazo' ? 'contenta' : ev.emocion === 'sorprendido' ? 'sorprendida' : 'escuchando'} tamano={260} /></div>
+        <div className={paso === 'abrazo' ? 'abrazo-oso' : ''}><Roco pose={!ev ? 'contenta' : paso === 'abrazo' ? 'contenta' : POSE_EMOCION[ev.emocion as Emocion]} tamano={260} /></div>
         {ev && paso === 'evento' && <div className="aparece"><Dibujo id={EVENTO_DIBUJO[ev.id]} tamano={120} /></div>}
         {ev && paso === 'evento' && (
           <div className="caras-opciones">

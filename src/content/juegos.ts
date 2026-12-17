@@ -73,7 +73,7 @@ export const sesion = {
   saludo: (lia: string) => `${lia} se despierta. · ¡Buenos días · valle!`,
   invitado: '¿Quién viene hoy a jugar? · Si quieres · trae a un muñeco.',
   invitadoSaludo: 'Hola · invitado. · Siéntate aquí · con nosotros.',
-  atardecer: 'Está atardeciendo. · Vamos al rincón · de las estrellas.',
+  atardecer: 'Ya salen las estrellas. · Vamos a su rincón · a verlas.',
   diaDificil: 'Hoy toca jugar y escuchar. Mañana será otro día.',
   pegatina: '¡Una pegatina · para el álbum!',
 }
@@ -107,7 +107,7 @@ export const TEXTOS_JUEGOS: string[] = [
 
 export const merienda = {
   inicio: 'Preparamos la merienda · por turnos.',
-  turnoAdulto: ['Yo pongo · el plato azul.', 'Yo sirvo · una pera.', 'Yo pongo · una galleta.', 'Ahora · una fresa.'],
+  turnoAdulto: ['Yo sirvo · un pan.', 'Yo sirvo · una pera.', 'Yo pongo · una galleta.', 'Ahora · una fresa.'],
   turnoNina: 'Ahora te toca a ti. · Espera y mírala.',
   invitado: '¿Qué querrá merendar · tu invitado?',
   final: 'Todos tienen merienda. · ¡Qué rica!',

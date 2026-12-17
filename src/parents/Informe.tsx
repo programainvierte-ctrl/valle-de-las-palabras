@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ENFOQUES } from '../content/mayores'
-import { compartirArchivo } from '../data/compartir'
+import { compartirArchivo, compartirTexto } from '../data/compartir'
 import { db } from '../data/db'
 import { patrones, porDiaSemana, porEtiqueta, tendencia } from '../data/estadisticas'
 import type { Ajustes, Severidad } from '../data/modelo'
@@ -33,6 +33,20 @@ export function Informe({ ajustes, regs }: { ajustes: Ajustes; regs: Severidad[]
     return compartirArchivo(new File([[cab, ...filas].join('\n')], `registro-sr-${desde}.csv`, { type: 'text/csv' }))
   }
 
+  const comoTexto = () => compartirTexto([
+    'Informe para la logopeda · El Valle de las Palabras (herramienta de apoyo, no validada clínicamente)',
+    `Periodo: últimos ${dias} días.`,
+    nombre && `Niña: ${nombre}`, edad && `Edad: ${edad}`,
+    ajustes.nina.inicio && `Inicio de la tartamudez: ${ajustes.nina.inicio}`,
+    ajustes.nina.antecedentes && `Antecedentes: ${ajustes.nina.antecedentes}`,
+    `Enfoque activo: ${ENFOQUES[ajustes.enfoque.tipo].nombre}`,
+    `Registro de severidad (0 = sin tartamudeo, 10 = extremadamente grave): ${periodo.length} días anotados${media !== null ? `, media ${media.toFixed(1)}` : ''}. ${LECTURA_TENDENCIA[tendencia(regs)]}`,
+    periodo.length > 0 && `Día a día: ${periodo.map((r) => `${r.fecha.slice(5)}: ${r.tipico}`).join(' · ')}`,
+    `Constancia: ${tes.length} Tiempos Especiales y ${ses.length} sesiones de juego.`,
+    notas.length > 0 && `Notas:\n${notas.join('\n')}`,
+    preguntas && `Preguntas para la consulta:\n${preguntas}`,
+  ].filter(Boolean).join('\n\n'), 'informe-logopeda.txt')
+
   return (
     <>
       <div className="m-tarjeta no-imprimir">
@@ -45,9 +59,10 @@ export function Informe({ ajustes, regs }: { ajustes: Ajustes; regs: Severidad[]
         <label className="m-campo">Notas y preguntas para la consulta<textarea rows={3} value={preguntas} onChange={(e) => setPreguntas(e.target.value)} /></label>
         <div className="m-fila">
           <button className="m-boton" onClick={() => window.print()}>Guardar en PDF o imprimir</button>
+          <button className="m-boton-sec" onClick={comoTexto}>Enviar como texto</button>
           <button className="m-boton-sec" onClick={csv}>Compartir los datos (CSV)</button>
         </div>
-        <p className="m-ayuda">En el iPad: «Guardar en PDF o imprimir» → botón Compartir → Guardar en Archivos o enviar. Nada sale del iPad hasta que lo compartís vosotros.</p>
+        <p className="m-ayuda">En el iPad: «Guardar en PDF o imprimir» → botón Compartir → Guardar en Archivos o enviar. Si ese botón no hace nada, usad «Enviar como texto». Nada sale del iPad hasta que lo compartís vosotros.</p>
       </div>
 
       <article className="m-tarjeta imprimible informe">

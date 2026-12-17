@@ -21,10 +21,20 @@ export function TiempoEspecial({ ajustes, alSalir }: { ajustes: Ajustes; alSalir
 
   useEffect(() => {
     if (paso !== 'reloj') return
-    void audio.despertar()
     void pantallaDespierta(true).then(setDespierta)
-    const t = setTimeout(() => { audio.campanita(); void pantallaDespierta(false); setPaso('registro') }, durMin * 60_000)
-    return () => { clearTimeout(t); void pantallaDespierta(false) }
+    // Se mira la hora real, no un contador: si el iPad se bloquea, al volver se sabe si el rato ya ha pasado.
+    const acaba = Date.now() + durMin * 60_000
+    let hecho = false
+    const mirar = () => {
+      if (hecho || Date.now() < acaba) return
+      hecho = true
+      void audio.despertar().then(() => audio.campanita())
+      void pantallaDespierta(false); setPaso('registro')
+    }
+    const t = setInterval(mirar, 1000)
+    const alVolver = () => { if (document.visibilityState === 'visible') { mirar(); if (!hecho) void pantallaDespierta(true) } }
+    document.addEventListener('visibilitychange', alVolver)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', alVolver); void pantallaDespierta(false) }
   }, [paso, durMin])
 
   const guardar = async () => {
@@ -38,7 +48,7 @@ export function TiempoEspecial({ ajustes, alSalir }: { ajustes: Ajustes; alSalir
     return (
       <div className="te-reloj" onClick={() => setFin((f) => f + 1)}>
         <ArenaLenta duracionMs={durMin * 60_000} />
-        {!despierta && <p className="te-aviso">Este iPad no puede mantener la pantalla encendida sola. Si se apaga, no pasa nada: sonará igual al tocarla.</p>}
+        {!despierta && <p className="te-aviso">Este iPad no puede mantener la pantalla encendida sola. Si se apaga, no pasa nada: al encenderla, la app sabrá si el rato ya ha pasado.</p>}
         {fin >= 5 && <button className="m-boton-sec te-salir" onClick={() => setPaso('registro')}>Terminar ya</button>}
       </div>
     )
@@ -62,7 +72,7 @@ export function TiempoEspecial({ ajustes, alSalir }: { ajustes: Ajustes; alSalir
           <p className="te-grande">Dile que elija un juguete o un juego. No vale un cuento, la tele ni la tablet.</p>
           <p>Sentaos a su altura, sin distracciones. Atiende a lo que dice, no a cómo lo dice. Son {durMin} minutos y no se alarga.</p>
           {ad?.objetivos.length ? <p><strong>Tu objetivo:</strong> {ad.objetivos.map(textoObjetivo).join(' ')}</p> : <p className="m-ayuda">Puedes elegir tu objetivo de la semana en la pestaña Tiempo Especial de la Zona de mayores.</p>}
-          <div className="m-fila m-navegar"><button className="m-boton" onClick={() => setPaso('reloj')}>Empezar</button></div>
+          <div className="m-fila m-navegar"><button className="m-boton" onClick={() => { void audio.despertar(); setPaso('reloj') }}>Empezar</button></div>
         </div>
       )}
       {paso === 'registro' && (

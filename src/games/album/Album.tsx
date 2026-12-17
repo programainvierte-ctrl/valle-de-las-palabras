@@ -22,7 +22,7 @@ function Album({ ctx }: { ctx: ContextoJuego }) {
   const siguiente = () => { if (i + 1 >= Math.min(total, 8)) ctx.terminar(); else setI(i + 1) }
   const sinFotos = [<Lia key="l" pose="saludando" tamano={280} />, <Calma key="c" pose="contenta" tamano={280} />, <Roco key="r" pose="contenta" tamano={280} />, <Chispa key="ch" pose="contenta" tamano={260} />]
   return (
-    <Escena lugar="plaza" alCasita={ctx.terminar}>
+    <Escena lugar="plaza" alCasita={ctx.salir}>
       <Tocable etiqueta="Siguiente foto" alTocar={siguiente} clase="album-marco" estilo={{ background: MARCOS[i % MARCOS.length] }}>
         <div className="album-foto aparece" key={i}>{urls.length ? <img src={urls[i % urls.length]} alt="" /> : sinFotos[i % 4]}</div>
       </Tocable>

@@ -26,7 +26,7 @@ function Nenufares({ ctx }: { ctx: ContextoJuego }) {
   const saltar = () => { if (fin) return; setRana((r) => r + 1); setConcha((c) => (c === 'adulto' ? 'nina' : 'adulto')) }
 
   return (
-    <Escena lugar="estanque" alCasita={ctx.terminar}>
+    <Escena lugar="estanque" alCasita={ctx.salir}>
       <div className="nenufares">
         {fila.map((d, i) => (
           <Tocable key={d} etiqueta={NOMBRE[d]} alTocar={() => i === rana + 1 && saltar()} clase={`nenufar ${i === rana + 1 ? 'siguiente' : ''}`}>

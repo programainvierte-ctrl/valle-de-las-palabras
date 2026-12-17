@@ -22,7 +22,7 @@ function Atasco({ ctx }: { ctx: ContextoJuego }) {
   }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   const esperando = i === 2 || i === 3
   return (
-    <Escena lugar="bosque" alCasita={ctx.terminar}>
+    <Escena lugar="bosque" alCasita={ctx.salir}>
       <div className="juego-fila">
         <div className="atasco-amigos"><Lia pose={esperando ? 'escuchando' : 'contenta'} tamano={140} /><Calma pose={esperando ? 'escuchando' : 'contenta'} tamano={140} /></div>
         <Tocable etiqueta="Seguir el cuento" alTocar={() => { if (i === 4) audio.celebracion(); setI((x) => x + 1) }}>

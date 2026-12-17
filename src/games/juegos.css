@@ -4,7 +4,8 @@
 .tocable { border: none; border-radius: 36px; background: rgba(255, 255, 255, 0.8); box-shadow: var(--sombra); min-width: var(--toque-min); min-height: var(--toque-min);
   padding: 12px; display: grid; place-items: center; transition: transform var(--lento) var(--suave); }
 .tocable:active { transform: scale(0.96); }
-.juego-fila { display: flex; gap: 48px; align-items: center; justify-content: center; }
+.juego-fila { display: flex; gap: 48px; align-items: center; justify-content: center; flex-wrap: wrap; max-width: 94vw; }
+.juego-fila.muchos { gap: 22px; }
 .aparece { animation: aparecer 900ms var(--suave) both; }
 @keyframes aparecer { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: none; } }
 .celebra { animation: girito 1400ms var(--suave); }

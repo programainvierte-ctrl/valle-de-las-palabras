@@ -18,7 +18,7 @@ function Teatro({ ctx }: { ctx: ContextoJuego }) {
   const sacar = (m: Marioneta) => setEscena((e) => (e.includes(m) ? e.filter((x) => x !== m) : [...e.slice(-1), m]))
   const dibujo = (m: Marioneta, t: number) => ({ lia: <Lia pose={bote === m ? 'contenta' : 'neutra'} tamano={t} />, calma: <Calma pose={bote === m ? 'contenta' : 'neutra'} tamano={t} />, roco: <Roco pose={bote === m ? 'contenta' : 'neutra'} tamano={t} />, chispa: <Chispa pose={bote === m ? 'contenta' : 'neutra'} tamano={t} /> })[m]
   return (
-    <Escena lugar="plaza" alCasita={ctx.terminar}>
+    <Escena lugar="plaza" alCasita={ctx.salir}>
       <div className="teatro">
         <div className="teatro-escenario" style={{ background: FONDOS[fondo] }}>
           {escena.map((m) => <Tocable key={m} etiqueta={m} alTocar={() => { setBote(m); setTimeout(() => setBote(null), 800) }} clase={`teatro-marioneta ${bote === m ? 'celebra' : ''}`}>{dibujo(m, 190)}</Tocable>)}

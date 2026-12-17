@@ -36,6 +36,14 @@ export const INDIRECTO = {
   estrategias: 'Tarjetas de habla de tortuga, autobús y avión en «Los animales del estanque». Escribid el texto y los ejemplos que os dé la logopeda.',
 }
 
+export const INDICADO = {
+  titulo: 'Lo que os ha indicado la logopeda',
+  ayuda: 'Todo esto viene apagado. Encended solo lo que ella os haya pedido; se puede tener más de una cosa a la vez.',
+  saltitos: 'Marioneta con palabras a saltitos: juego «Palabras a saltitos», en el Bosque. La marioneta se atasca a propósito, con humor, y los amigos esperan con calma.',
+  compas: 'Hablar a compás: juego «Bip habla a compás», en la Plaza. Encendedlo solo si la logopeda os confirma que su «hablar con ritmo» es hablar marcando las sílabas (habla a compás), y os enseña cómo.',
+  compasDuda: 'Si con «hablar con ritmo, despacito» se refiere a que vosotros habléis con calma y con pausas, no hace falta encender nada: la franja de todos los juegos ya os marca las pausas.',
+}
+
 export const WESTMEAD = {
   intro: 'Herramientas del Programa Westmead (habla a compás). Solo con la supervisión de vuestra logopeda.',
   escalones: ['Imitar frases cortas', 'Responder a dibujos con frases cortas', 'Charlar'],
@@ -49,7 +57,7 @@ export const PARA_LOGOPEDA = {
   parrafos: [
     'Esta familia usa «El Valle de las Palabras», una web app de juego compartido entre adulto y niña, hecha a medida para ella. No existe ningún estudio sobre la app. No reconoce el habla, no graba nada y los datos no salen del iPad.',
     'Por defecto (enfoque base) solo usa estrategias indirectas: guion con pausas para el adulto, turnos, comentarios en lugar de preguntas, Tiempo Especial, registro diario de severidad (escala 0–10) y lecciones para la familia.',
-    'Las herramientas directas están bloqueadas y solo se activan si usted lo indica: Lidcombe (banco de frases de feedback, contadores, criterios de Fase 2 como dato), indirecto (objetivos en texto libre, Tiempo Especial de 5 o 15 min, juego de atascos a propósito y tarjetas de tortuga/autobús/avión que usted redacta) y Westmead (juego de habla a compás con tres escalones, contador de prácticas y avisos con tope de uno por hora).',
+    'Las herramientas directas están bloqueadas y solo se activan si usted lo indica: Lidcombe (banco de frases de feedback, contadores, criterios de Fase 2 como dato), indirecto (objetivos en texto libre, Tiempo Especial de 5 o 15 min y tarjetas de tortuga/autobús/avión que usted redacta) y Westmead (contador de prácticas y avisos con tope de uno por hora). Dentro de cualquiera de ellos se pueden encender por separado, y a la vez si usted lo indica, el juego de la marioneta que se atasca a propósito y el juego de habla a compás con tres escalones.',
     'Le agradeceríamos que revisara: las anclas intermedias (2–9) de la escala de severidad, las frases de feedback y el vocabulario, el nivel de la escalera de frases (N0–N5) que conviene ahora y si el «hablar con ritmo, despacito» que recomendó se refiere a un habla adulta pausada o a otra técnica.',
     'La familia puede generarle un informe con el gráfico de severidad, la constancia y sus preguntas desde la pestaña «Informe».',
   ],

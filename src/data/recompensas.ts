@@ -29,9 +29,8 @@ export async function premiarJuego(lugar: Lugar): Promise<{ pegatina: string; co
 }
 
 /** Una flor por cada día jugado (nunca se marchita) y una sorpresa en el cofre al cerrar la sesión. */
-export async function cerrarDia(sorpresa: string): Promise<void> {
+export async function cerrarDia(sorpresa: string, f = hoy()): Promise<void> {
   const r = await leerRecompensas()
-  const f = hoy()
   await db.recompensas.put({ ...r, flores: r.flores.includes(f) ? r.flores : [...r.flores, f], cofre: [...r.cofre, sorpresa] })
 }
 

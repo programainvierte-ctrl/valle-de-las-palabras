@@ -3,9 +3,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, guardarAjustes, hoy } from '../data/db'
 import type { Ajustes, Severidad } from '../data/modelo'
 import { contar, criteriosFase2, resumenFeedback } from '../data/logopeda'
-import { INDIRECTO, LIDCOMBE, PARA_LOGOPEDA, WESTMEAD } from '../content/logopeda'
+import { INDICADO, INDIRECTO, LIDCOMBE, PARA_LOGOPEDA, WESTMEAD } from '../content/logopeda'
 import { ENFOQUES } from '../content/mayores'
 import { sumarPractica } from '../games/compas/Compas'
+import { compartirTexto } from '../data/compartir'
 import { Interruptor } from './AjustesPantalla'
 
 const CLAVE_AVISO = 'valle-ultimo-aviso'
@@ -15,26 +16,45 @@ export function ConLogopeda({ ajustes, regs }: { ajustes: Ajustes; regs: Severid
   const e = ajustes.enfoque
   const activo = e.tipo !== 'base' && !!e.activadoEl
   const p = e.parametros ?? {}
+  const int = ajustes.interruptores
   const param = (k: string, v: unknown) => guardarAjustes({ enfoque: { ...e, parametros: { ...p, [k]: v } } })
   return (
     <>
       {!activo && (
         <div className="m-tarjeta">
           <h3>Herramientas con logopeda</h3>
-          <p>Ahora estáis en el enfoque base, que es seguro sin logopeda. Si vuestra logopeda os indica un programa concreto (Lidcombe, RESTART-DCM o Palin, Westmead), activadlo en Ajustes → Familia, enfoque y tiempos → Cambiar. Las herramientas aparecerán aquí.</p>
+          <p>Ahora estáis en el enfoque base, que es seguro sin logopeda. Si vuestra logopeda os ha pedido algo concreto (por ejemplo, jugar con una marioneta que se atasca a propósito, o hablar a compás), id a Ajustes → Familia, enfoque y tiempos → Cambiar, elegid el enfoque «con logopeda» que más se parezca a lo que hacéis con ella (si no sabéis cuál, «Indirecto con logopeda») y marcad la casilla de confirmación. Después volved a esta pestaña: aquí aparecerán los interruptores para encender cada cosa por separado.</p>
         </div>
       )}
-      {activo && <p className="m-aviso">{ENFOQUES[e.tipo].nombre} · activado el {new Date(e.activadoEl + 'T12:00:00').toLocaleDateString('es-ES')}</p>}
+      {activo && <p className="m-aviso">{ENFOQUES[e.tipo].nombre} · activado el {fechaLarga(e.activadoEl)}</p>}
+      {activo && (
+        <div className="m-tarjeta">
+          <h3>{INDICADO.titulo}</h3>
+          <p className="m-ayuda">{INDICADO.ayuda}</p>
+          <Interruptor texto={INDICADO.saltitos} valor={int.saltitos} alCambiar={(v) => guardarAjustes({ interruptores: { ...int, saltitos: v } })} />
+          {e.tipo !== 'westmead' && <Interruptor texto={INDICADO.compas} valor={!!int.compas} alCambiar={(v) => guardarAjustes({ interruptores: { ...int, compas: v } })} />}
+          {e.tipo !== 'westmead' && <p className="m-ayuda">{INDICADO.compasDuda}</p>}
+        </div>
+      )}
       {activo && e.tipo === 'lidcombe' && <Lidcombe ajustes={ajustes} regs={regs} param={param} />}
       {activo && e.tipo === 'indirecto' && <Indirecto ajustes={ajustes} param={param} />}
-      {activo && e.tipo === 'westmead' && <Westmead p={p} param={param} />}
+      {activo && (e.tipo === 'westmead' || int.compas) && <Westmead p={p} param={param} />}
       <div className="m-tarjeta hoja-logopeda">
         <h3>{PARA_LOGOPEDA.titulo}</h3>
         {PARA_LOGOPEDA.parrafos.map((t) => <p key={t}>{t}</p>)}
-        <button className="m-boton no-imprimir" onClick={() => window.print()}>Enseñar, guardar en PDF o imprimir</button>
+        <div className="m-fila no-imprimir">
+          <button className="m-boton" onClick={() => window.print()}>Guardar en PDF o imprimir</button>
+          <button className="m-boton-sec" onClick={() => compartirTexto([PARA_LOGOPEDA.titulo, ...PARA_LOGOPEDA.parrafos].join('\n\n'), 'nota-para-la-logopeda.txt')}>Enviar como texto</button>
+        </div>
       </div>
     </>
   )
+}
+
+/** Admite tanto «AAAA-MM-DD» como una fecha completa. */
+function fechaLarga(f?: string): string {
+  const d = new Date(f && f.length <= 10 ? f + 'T12:00:00' : f ?? '')
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('es-ES')
 }
 
 type Param = (k: string, v: unknown) => Promise<unknown>
@@ -132,7 +152,6 @@ function Indirecto({ ajustes, param }: { ajustes: Ajustes; param: Param }) {
       <div className="m-tarjeta">
         <h3>Lo que activa la logopeda</h3>
         <p className="m-ayuda">Todo esto viene apagado. Encendedlo solo si ella os lo indica.</p>
-        <Interruptor texto={INDIRECTO.saltitos} valor={int.saltitos} alCambiar={(v) => guardarAjustes({ interruptores: { ...int, saltitos: v } })} />
         <Interruptor texto={INDIRECTO.estrategias} valor={int.estrategiasNina} alCambiar={(v) => guardarAjustes({ interruptores: { ...int, estrategiasNina: v } })} />
         {int.estrategiasNina && (
           <div className="m-rejilla">

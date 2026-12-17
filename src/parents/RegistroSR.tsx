@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { db, hoy } from '../data/db'
 import { ETIQUETAS_SR, type Adulto, type Severidad } from '../data/modelo'
 import { ANCLAS_SR, AYUDA_SR } from '../content/mayores'
 
 /** Registro del día en un toque; lo demás es opcional. */
-export function RegistroSR({ fecha = hoy(), adultos, conLogopeda }: { fecha?: string; adultos: Adulto[]; conLogopeda: boolean }) {
+export function RegistroSR({ adultos, conLogopeda }: { adultos: Adulto[]; conLogopeda: boolean }) {
+  const dias = ultimosDias(7)
+  const [fecha, setFecha] = useState(dias[0].fecha)
   const [r, setR] = useState<Severidad | null>(null)
   const [mas, setMas] = useState(false)
-  useEffect(() => { void db.severidad.get(fecha).then((x) => setR(x ?? null)) }, [fecha])
+  const anotados = useLiveQuery(() => db.severidad.where('fecha').aboveOrEqual(dias[dias.length - 1].fecha).primaryKeys(), []) ?? []
+  useEffect(() => { setR(null); void db.severidad.get(fecha).then((x) => setR(x ?? null)) }, [fecha])
+  const esHoy = fecha === dias[0].fecha
 
   const guardar = async (c: Partial<Severidad>) => {
     const nuevo: Severidad = { fecha, tipico: 0, etiquetas: [], ...(r ?? {}), ...c }
@@ -18,8 +23,13 @@ export function RegistroSR({ fecha = hoy(), adultos, conLogopeda }: { fecha?: st
 
   return (
     <div className="m-tarjeta">
-      <h3>¿Cómo ha hablado hoy?</h3>
-      <p className="m-ayuda">{AYUDA_SR}</p>
+      <h3>{esHoy ? '¿Cómo ha hablado hoy?' : `¿Cómo habló ${dias.find((d) => d.fecha === fecha)?.nombre.toLowerCase()}?`}</h3>
+      <div className="m-fila" aria-label="Día que se anota">
+        {dias.map((d) => (
+          <button key={d.fecha} className={`m-chip ${fecha === d.fecha ? 'sel' : ''}`} onClick={() => setFecha(d.fecha)}>{d.nombre}{anotados.includes(d.fecha) ? ' ✓' : ''}</button>
+        ))}
+      </div>
+      <p className="m-ayuda">{esHoy ? AYUDA_SR : 'Si un día se os pasó, podéis anotarlo ahora. Pensad en cómo habló la mayor parte de ese día.'}</p>
       <div className="m-escala" role="radiogroup" aria-label="Severidad de 0 a 10">
         {[...Array(11)].map((_, n) => (
           <button key={n} role="radio" aria-checked={valor === n} className={`m-punto ${valor === n ? 'sel' : ''}`} onClick={() => guardar({ tipico: n })}>{n}</button>
@@ -56,6 +66,15 @@ export function RegistroSR({ fecha = hoy(), adultos, conLogopeda }: { fecha?: st
       )}
     </div>
   )
+}
+
+/** Hoy y los días anteriores, del más reciente al más antiguo. */
+export function ultimosDias(n: number, desde = new Date()): { fecha: string; nombre: string }[] {
+  return [...Array(n)].map((_, i) => {
+    const d = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate() - i, 12)
+    const nombre = i === 0 ? 'Hoy' : i === 1 ? 'Ayer' : d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' })
+    return { fecha: hoy(d), nombre }
+  })
 }
 
 function Mini({ titulo, valor, alElegir }: { titulo: string; valor?: number; alElegir: (v: number) => void }) {

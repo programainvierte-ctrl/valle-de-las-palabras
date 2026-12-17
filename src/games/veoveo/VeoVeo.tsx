@@ -25,7 +25,7 @@ function VeoVeo({ ctx }: { ctx: ContextoJuego }) {
   }, [hallados.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Escena lugar="castillo" alCasita={ctx.terminar}>
+    <Escena lugar="castillo" alCasita={ctx.salir}>
       {COSAS.map((c, i) => {
         const visto = hallados.includes(c)
         return (

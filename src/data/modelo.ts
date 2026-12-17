@@ -47,7 +47,7 @@ export interface Ajustes {
   juegosDesactivados: string[]
   favoritos: string[]
   /** Herramientas que solo activa la logopeda (apagadas por defecto). */
-  interruptores: { saltitos: boolean; estrategiasNina: boolean; feedbackTartamudeo: boolean }
+  interruptores: { saltitos: boolean; estrategiasNina: boolean; feedbackTartamudeo: boolean; compas?: boolean }
   nivel: number
 }
 

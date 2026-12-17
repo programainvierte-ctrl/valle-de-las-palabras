@@ -30,7 +30,7 @@ function Puente({ ctx }: { ctx: ContextoJuego }) {
   }
 
   return (
-    <Escena lugar="bosque" alCasita={ctx.terminar}>
+    <Escena lugar="bosque" alCasita={ctx.salir}>
       <svg className="puente-rio" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden>
         <path d="M 0 180 Q 500 140 1000 180 L 1000 320 Q 500 280 0 320 Z" fill="#9ed9cc" />
         <path d="M 80 230 Q 300 210 520 236 M 420 270 Q 640 250 900 268" stroke="#fff" strokeWidth={5} opacity={0.6} fill="none" strokeLinecap="round" />

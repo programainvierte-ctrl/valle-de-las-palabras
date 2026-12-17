@@ -7,7 +7,7 @@ import { Escena, Tocable } from '../Escena'
 import type { ContextoJuego, ModuloJuego } from '../tipos'
 
 /**
- * 17 · Palabras a saltitos. SOLO con logopeda (enfoque indirecto + interruptor).
+ * 17 · Palabras a saltitos. SOLO con logopeda (cualquier enfoque «con logopeda» confirmado + su interruptor).
  * La marioneta (Roco) dice palabras a saltitos a propósito, con cara de diversión; los amigos esperan con calma.
  * El adulto lo hace primero; ella se suma solo si quiere. Cómo se hacen los atascos lo decide la logopeda.
  */
@@ -39,7 +39,7 @@ function Saltitos({ ctx }: { ctx: ContextoJuego }) {
   }
 
   return (
-    <Escena lugar="bosque" alCasita={ctx.terminar}>
+    <Escena lugar="bosque" alCasita={ctx.salir}>
       <div className="saltitos">
         <div className="saltitos-amigos"><Lia pose="escuchando" tamano={130} /><Calma pose="escuchando" tamano={130} /></div>
         <Tocable etiqueta="Roco" alTocar={listo} clase={`saltitos-roco ${actual ? 'brinca' : ''}`}>
@@ -60,5 +60,5 @@ function Saltitos({ ctx }: { ctx: ContextoJuego }) {
 const dibujoDe = (p: string) => ({ 'mamá': 'mama', 'papá': 'papa' } as Record<string, string>)[p] ?? p
 
 export const moduloSaltitos: ModuloJuego = {
-  id: 'saltitos', nombre: 'Palabras a saltitos', lugar: 'bosque', niveles: [0, 1, 2, 3], enfoques: ['indirecto'], interruptor: 'saltitos', pegatina: 'muelle', Componente: Saltitos,
+  id: 'saltitos', nombre: 'Palabras a saltitos', lugar: 'bosque', niveles: [0, 1, 2, 3], enfoques: ['indirecto', 'lidcombe', 'westmead'], interruptor: 'saltitos', pegatina: 'muelle', Componente: Saltitos,
 }

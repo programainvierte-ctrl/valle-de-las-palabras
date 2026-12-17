@@ -39,10 +39,10 @@ function Ritmos({ ctx }: { ctx: ContextoJuego }) {
     notas.forEach((n, i) => audio.nota(PENTATONICA[n], i * (PASO[a] / notas.length), 0.9, 0.25))
     setTimeout(() => { setPaseando(null); setVueltas((v) => v + 1) }, PASO[a] * 1000)
   }
-  const animal = (a: Animal) => a === 'tortuga' ? <Calma pose={dormidos.includes(a) ? 'sonolienta' : 'contenta'} tamano={140} /> : <Dibujo id={a === 'conejo' ? 'gato' : 'pato'} tamano={120} />
+  const animal = (a: Animal) => a === 'tortuga' ? <Calma pose={dormidos.includes(a) ? 'sonolienta' : 'contenta'} tamano={140} /> : <Dibujo id={a === 'conejo' ? 'conejo' : 'pato'} tamano={120} />
 
   return (
-    <Escena lugar="estanque" alCasita={ctx.terminar}>
+    <Escena lugar="estanque" alCasita={ctx.salir}>
       <div className="ritmos">
         {(['tortuga', 'conejo', 'pato'] as Animal[]).map((a) => (
           <Tocable key={a} etiqueta={a} alTocar={() => !paseando && pasear(a)} clase={`ritmo ${dormidos.includes(a) ? 'dormido' : ''}`}

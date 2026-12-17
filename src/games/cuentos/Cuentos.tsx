@@ -43,7 +43,7 @@ function Cuentos({ ctx }: { ctx: ContextoJuego }) {
   const avanzar = () => { setSigue(null); setI((x) => x + 1) }
 
   return (
-    <Escena lugar="estanque" alCasita={ctx.terminar}>
+    <Escena lugar="estanque" alCasita={ctx.salir}>
       <div className="cuento">
         <div className="cuento-calma"><Calma pose={escena?.tipo === 'hueco' && !completado ? 'escuchando' : fin ? 'sonolienta' : 'neutra'} tamano={200} /></div>
         {!fin && escena && (

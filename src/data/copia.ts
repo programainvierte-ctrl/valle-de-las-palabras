@@ -58,6 +58,10 @@ export async function borrarTodo(base: ValleDB = db): Promise<void> {
   await base.transaction('rw', TABLAS.map((t) => base.table(t)), async () => {
     for (const t of TABLAS) await base.table(t).clear()
   })
+  // También lo que se guarda fuera de la base de datos (sesión a medias, avisos), para que no quede nada.
+  if (base === db && typeof localStorage !== 'undefined') {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('valle-')) localStorage.removeItem(k)
+  }
 }
 
 /** Guarda o comparte el archivo de copia. Web Share con archivos si se puede; si no, descarga. */

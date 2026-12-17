@@ -22,7 +22,7 @@ function Tienda({ ctx }: { ctx: ContextoJuego }) {
   const cerrar = () => { audio.celebracion(); ctx.proponer([{ tipo: 'leer', texto: T.final }]); setTimeout(ctx.terminar, 4000) }
 
   return (
-    <Escena lugar="plaza" alCasita={ctx.terminar}>
+    <Escena lugar="plaza" alCasita={ctx.salir}>
       <div className="tienda-puesto">
         <svg viewBox="0 0 600 120" className="tienda-toldo" aria-hidden>{[...Array(8)].map((_, i) => <path key={i} d={`M${i * 75} 0 h75 v80 q-37 30 -75 0z`} fill={i % 2 ? '#fff' : '#f4a6c0'} />)}</svg>
         <div className="tienda-mostrador">{puesto.map((p) => <Tocable key={p} etiqueta={p} alTocar={() => comprar(p)} clase="aparece"><Dibujo id={p} tamano={80} /></Tocable>)}</div>

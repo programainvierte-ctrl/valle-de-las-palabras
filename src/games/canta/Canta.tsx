@@ -30,7 +30,7 @@ function Canta({ ctx }: { ctx: ContextoJuego }) {
   }
 
   return (
-    <Escena lugar="nubes" alCasita={ctx.terminar}>
+    <Escena lugar="nubes" alCasita={ctx.salir}>
       <div className="canta">
         <Tocable etiqueta="Sonar la melodía" alTocar={sonarVerso} clase="canta-campana">
           <svg viewBox="0 0 100 100" width={110} height={110} aria-hidden>

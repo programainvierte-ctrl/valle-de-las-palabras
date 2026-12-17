@@ -32,7 +32,7 @@ function Cartas({ ctx }: { ctx: ContextoJuego }) {
   const casa = (c: Casa, el: React.ReactNode) => <Tocable key={c} etiqueta={n[c]} alTocar={() => entregar(c)} clase="cartas-casa">{el}</Tocable>
 
   return (
-    <Escena lugar="nubes" alCasita={ctx.terminar}>
+    <Escena lugar="nubes" alCasita={ctx.salir}>
       <div className="cartas-centro">
         <Chispa pose={contento ? 'contenta' : 'saludando'} tamano={170} />
         {!fin && <div className="cartas-carta aparece" key={i}><Dibujo id="carta" tamano={90} /><Dibujo id={mazo[i]} tamano={70} /></div>}
