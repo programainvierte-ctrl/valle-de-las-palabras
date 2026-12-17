@@ -46,6 +46,9 @@ export interface Ajustes {
   ultimaCopia?: string // ISO
   juegosDesactivados: string[]
   favoritos: string[]
+  /** Herramientas que solo activa la logopeda (apagadas por defecto). */
+  interruptores: { saltitos: boolean; estrategiasNina: boolean; feedbackTartamudeo: boolean }
+  nivel: number
 }
 
 export const AJUSTES_INICIALES: Ajustes = {
@@ -62,6 +65,8 @@ export const AJUSTES_INICIALES: Ajustes = {
   nombresPersonajes: { lia: 'Lía', calma: 'Calma', roco: 'Roco', chispa: 'Chispa' },
   juegosDesactivados: [],
   favoritos: [],
+  interruptores: { saltitos: false, estrategiasNina: false, feedbackTartamudeo: false },
+  nivel: 1,
 }
 
 export const ETIQUETAS_SR = [

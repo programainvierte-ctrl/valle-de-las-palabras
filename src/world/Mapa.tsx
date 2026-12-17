@@ -4,7 +4,7 @@ import { Calma, Chispa, Lia, Roco } from '../characters'
 import type { Pose } from '../characters'
 import './mapa.css'
 
-type Lugar = 'castillo' | 'estanque' | 'bosque' | 'nubes' | 'plaza' | 'rincon'
+import type { Lugar } from '../games/tipos'
 
 /** Momento del día: es el único «reloj» que ve la niña. */
 export type Luz = 'manana' | 'atardecer' | 'noche'
@@ -16,15 +16,17 @@ const CIELO: Record<Luz, [string, string]> = {
 }
 
 /** El mapa del valle: cinco lugares y el Rincón Tranquilo. Elige ella. */
-export function Mapa({ luz = 'manana', alElegir }: { luz?: Luz; alElegir?: (l: Lugar) => void }) {
+export function Mapa({ luz = 'manana', alElegir, ruta = [], soloRincon = false, estrellas = 0 }: {
+  luz?: Luz; alElegir?: (l: Lugar) => void; ruta?: Lugar[]; soloRincon?: boolean; estrellas?: number
+}) {
   const [activo, setActivo] = useState<Lugar | null>(null)
   const tocar = (l: Lugar) => {
     audio.toque()
     setActivo(l)
-    alElegir?.(l)
-    window.setTimeout(() => setActivo((a) => (a === l ? null : a)), 2400)
+    if (soloRincon && l !== 'rincon') { window.setTimeout(() => setActivo(null), 1600); return }
+    window.setTimeout(() => { setActivo((a) => (a === l ? null : a)); alElegir?.(l) }, 700)
   }
-  const pose = (l: Lugar): Pose => (activo === l ? 'contenta' : 'saludando')
+  const pose = (l: Lugar): Pose => (soloRincon && l !== 'rincon' ? 'sonolienta' : activo === l ? 'contenta' : 'saludando')
   const noche = luz === 'noche'
 
   return (
@@ -34,6 +36,10 @@ export function Mapa({ luz = 'manana', alElegir }: { luz?: Luz; alElegir?: (l: L
         {noche ? <circle cx={1180} cy={130} r={46} fill="#fdf1e6" /> : <circle cx={1180} cy={130} r={60} fill="#f7dc7a" opacity={0.9} />}
         {noche && [...Array(24)].map((_, i) => (
           <circle key={i} cx={(i * 157) % 1366} cy={40 + ((i * 89) % 300)} r={2 + (i % 3)} fill="#fff" opacity={0.8} />
+        ))}
+        {/* Estrellas del valle: una por juego terminado. Nunca se pierden. */}
+        {[...Array(Math.min(estrellas, 60))].map((_, i) => (
+          <path key={`e${i}`} transform={`translate(${60 + ((i * 97) % 1240)} ${30 + ((i * 53) % 150)}) scale(0.32)`} d="M0 -30 L9 -9 L30 -8 L13 5 L19 27 L0 15 L-19 27 L-13 5 L-30 -8 L-9 -9Z" fill="#f7dc7a" opacity={0.9} />
         ))}
         {/* Nubes */}
         <g className="flota" fill="#fff" opacity={noche ? 0.25 : 0.9}>
@@ -89,34 +95,34 @@ export function Mapa({ luz = 'manana', alElegir }: { luz?: Luz; alElegir?: (l: L
         </g>
       </svg>
 
-      <Boton lugar="castillo" estilo={{ left: '17%', top: '34%' }} activo={activo === 'castillo'} alTocar={tocar}>
+      <Boton lugar="castillo" estilo={{ left: '17%', top: '34%' }} activo={activo === 'castillo'} alTocar={tocar} ruta={ruta.includes('castillo')} dormido={soloRincon}>
         <Lia pose={pose('castillo')} tamano={130} />
       </Boton>
-      <Boton lugar="estanque" estilo={{ left: '20%', top: '66%' }} activo={activo === 'estanque'} alTocar={tocar}>
+      <Boton lugar="estanque" estilo={{ left: '20%', top: '66%' }} activo={activo === 'estanque'} alTocar={tocar} ruta={ruta.includes('estanque')} dormido={soloRincon}>
         <Calma pose={pose('estanque')} tamano={130} />
       </Boton>
-      <Boton lugar="bosque" estilo={{ left: '74%', top: '46%' }} activo={activo === 'bosque'} alTocar={tocar}>
+      <Boton lugar="bosque" estilo={{ left: '74%', top: '46%' }} activo={activo === 'bosque'} alTocar={tocar} ruta={ruta.includes('bosque')} dormido={soloRincon}>
         <Roco pose={pose('bosque')} tamano={140} />
       </Boton>
-      <Boton lugar="nubes" estilo={{ left: '62%', top: '10%' }} activo={activo === 'nubes'} alTocar={tocar}>
+      <Boton lugar="nubes" estilo={{ left: '62%', top: '10%' }} activo={activo === 'nubes'} alTocar={tocar} ruta={ruta.includes('nubes')} dormido={soloRincon}>
         <Chispa pose={pose('nubes')} tamano={120} />
       </Boton>
-      <Boton lugar="plaza" estilo={{ left: '50%', top: '66%' }} activo={activo === 'plaza'} alTocar={tocar}>
+      <Boton lugar="plaza" estilo={{ left: '50%', top: '66%' }} activo={activo === 'plaza'} alTocar={tocar} ruta={ruta.includes('plaza')} dormido={soloRincon}>
         <Toldo />
       </Boton>
-      <Boton lugar="rincon" estilo={{ left: '82%', top: '72%' }} activo={activo === 'rincon'} alTocar={tocar}>
+      <Boton lugar="rincon" estilo={{ left: '82%', top: '72%' }} activo={activo === 'rincon'} alTocar={tocar} ruta={ruta.includes('rincon')} dormido={false}>
         <Luna />
       </Boton>
     </div>
   )
 }
 
-function Boton({ lugar, estilo, activo, alTocar, children }: {
-  lugar: Lugar; estilo: React.CSSProperties; activo: boolean; alTocar: (l: Lugar) => void; children: ReactNode
+function Boton({ lugar, estilo, activo, alTocar, children, ruta, dormido }: {
+  lugar: Lugar; estilo: React.CSSProperties; activo: boolean; alTocar: (l: Lugar) => void; children: ReactNode; ruta?: boolean; dormido?: boolean
 }) {
   return (
     <button
-      className={`lugar ${activo ? 'lugar-activo' : ''}`}
+      className={`lugar ${activo ? 'lugar-activo' : ''} ${ruta ? 'lugar-ruta' : ''} ${dormido ? 'lugar-dormido' : ''}`}
       style={estilo}
       aria-label={lugar}
       onPointerDown={(e) => {

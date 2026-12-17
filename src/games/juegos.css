@@ -1,0 +1,42 @@
+.escena { position: relative; width: 100%; height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.casita { position: absolute; top: calc(env(safe-area-inset-top) + 28px); left: 50%; transform: translateX(-50%); width: 104px; height: 104px; border-radius: 50%;
+  border: none; background: rgba(255, 255, 255, 0.7); box-shadow: var(--sombra); display: grid; place-items: center; z-index: 5; }
+.tocable { border: none; border-radius: 36px; background: rgba(255, 255, 255, 0.8); box-shadow: var(--sombra); min-width: var(--toque-min); min-height: var(--toque-min);
+  padding: 12px; display: grid; place-items: center; transition: transform var(--lento) var(--suave); }
+.tocable:active { transform: scale(0.96); }
+.juego-fila { display: flex; gap: 48px; align-items: center; justify-content: center; }
+.aparece { animation: aparecer 900ms var(--suave) both; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: none; } }
+.celebra { animation: girito 1400ms var(--suave); }
+@keyframes girito { 0% { transform: rotate(0); } 40% { transform: rotate(-8deg) scale(1.04); } 70% { transform: rotate(6deg) scale(1.04); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .aparece, .celebra { animation: none; } }
+.cuento { display: flex; align-items: flex-end; gap: 32px; }
+.cuento-lamina .lamina { position: relative; padding: 24px; border-radius: 40px; }
+.lamina.brilla { box-shadow: 0 0 0 8px rgba(247, 220, 122, 0.6), var(--sombra); }
+.cuento-burbuja { position: absolute; top: -18px; right: -18px; background: #fff; border-radius: 24px; padding: 8px 18px; font-size: 30px; font-weight: 800; box-shadow: var(--sombra); }
+.puente-rio { position: absolute; left: 0; right: 0; top: 30%; width: 100%; height: 40%; }
+.puente-tablero { position: absolute; top: 44%; left: 20%; right: 20%; display: flex; justify-content: space-between; }
+.puente-hueco { width: 15%; height: 70px; border-radius: 20px; border: 3px dashed rgba(255, 255, 255, 0.8); display: grid; place-items: center; }
+.puente-hueco svg { width: 100%; height: auto; }
+.puente-roco { position: absolute; left: 4%; top: 22%; transition: transform 6s var(--suave); }
+.puente-bandeja { position: absolute; bottom: 140px; left: 50%; transform: translateX(-50%); display: flex; gap: 40px; }
+.canta { display: flex; align-items: center; gap: 40px; }
+.canta-chispa { position: relative; transition: transform 1.6s var(--suave); }
+.canta-estela { position: absolute; left: -260px; top: 45%; }
+.rincon-estrella { position: absolute; border: none; background: none; padding: 20px; transform: translate(-50%, -50%); }
+.rincon-estrella svg { width: 100%; height: 100%; fill: #5b5f93; transition: fill 1.5s var(--suave), filter 1.5s; }
+.rincon-estrella.on svg { fill: #f7dc7a; filter: drop-shadow(0 0 12px rgba(247, 220, 122, 0.8)); }
+.pompa { position: absolute; bottom: -80px; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.6);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.5), rgba(201, 179, 230, 0.15)); animation: subir 14s linear infinite; pointer-events: none; }
+@keyframes subir { to { transform: translateY(-115dvh) translateX(30px); } }
+.rincon-amigos { position: absolute; bottom: 120px; display: flex; gap: 20px; align-items: flex-end; }
+@media (prefers-reduced-motion: reduce) { .pompa { animation: none; display: none; } }
+.saltitos { display: flex; align-items: flex-end; gap: 30px; margin-bottom: 120px; }
+.saltitos-amigos { display: flex; gap: 8px; }
+.saltitos-roco { position: relative; background: rgba(255, 255, 255, 0.5); }
+.saltitos-roco.brinca svg { animation: brinco 900ms var(--suave) 3; }
+@keyframes brinco { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.saltitos-carta { position: absolute; top: -40px; right: -40px; background: #fff; border-radius: 28px; padding: 8px; box-shadow: var(--sombra); }
+.saltitos-cartas { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; max-width: 90vw; }
+.saltitos .saltitos-amigos + .saltitos-roco { margin: 0 20px; }
+@media (prefers-reduced-motion: reduce) { .saltitos-roco.brinca svg { animation: none; } }

@@ -1,0 +1,224 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { audio } from '../audio/engine'
+import { Calma, Chispa, Lia, Roco } from '../characters'
+import { Franja } from '../coach/Franja'
+import { MISIONES, sesion as T } from '../content/juegos'
+import { db, hoy } from '../data/db'
+import { proponerDiaDificil } from '../data/estadisticas'
+import type { Ajustes, Sesion as RegSesion } from '../data/modelo'
+import { cerrarDia, dibujoDePegatina, leerRecompensas, premiarJuego } from '../data/recompensas'
+import { Dibujo } from '../games/Dibujos'
+import { Escena, Tocable } from '../games/Escena'
+import { juegosDeLugar, juegosDisponibles } from '../games/registro'
+import type { Lugar, ModuloJuego, Nivel, Propuesta } from '../games/tipos'
+import { CandadoAdulto } from '../parents/Cierre'
+import { pantallaDespierta } from '../platform/plataforma'
+import { Mapa, type Luz } from '../world/Mapa'
+import { guardarEstado, leerEstado, type EstadoSesion } from './estado'
+import { duracionSesion, nivelEfectivo, rutaDelDia } from './planificador'
+import './sesion.css'
+
+type Fase = 'saludo' | 'quien' | 'mapa' | 'elegir' | 'juego' | 'pegatina' | 'cierre'
+
+/** Una sesión de juego completa (§7.7). Nunca se corta un juego a medias. */
+export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSalir: () => void; alMayores: () => void }) {
+  const restaurada = useMemo(() => leerEstado(), [])
+  const [fase, setFase] = useState<Fase>(restaurada ? 'mapa' : 'saludo')
+  const [est, setEst] = useState<EstadoSesion | null>(restaurada)
+  const [lugar, setLugar] = useState<Lugar | null>(null)
+  const [juego, setJuego] = useState<ModuloJuego | null>(null)
+  const [propuestas, setPropuestas] = useState<Propuesta[]>([])
+  const [celebrar, setCelebrar] = useState(0)
+  const [pegatina, setPegatina] = useState<{ pegatina: string; coleccionCompleta: boolean } | null>(null)
+  const [ahora, setAhora] = useState(Date.now())
+  const severidad = useLiveQuery(() => db.severidad.toArray(), []) ?? []
+  const sesionesHoy = useLiveQuery(() => db.sesiones.where('inicio').startsWith(hoy()).toArray(), []) ?? []
+  const ayer = useLiveQuery(async () => {
+    const f = new Date(Date.now() - 86400000)
+    const ses = await db.sesiones.where('inicio').startsWith(hoy(f)).toArray()
+    return ses.flatMap((s) => s.juegos)
+  }, []) ?? []
+  const recompensas = useLiveQuery(() => leerRecompensas(), [])
+
+  useEffect(() => { void pantallaDespierta(true); return () => { void pantallaDespierta(false) } }, [])
+  useEffect(() => { const t = setInterval(() => setAhora(Date.now()), 5000); return () => clearInterval(t) }, [])
+  useEffect(() => { guardarEstado(fase === 'cierre' ? null : est) }, [est, fase])
+
+  const adulto = ajustes.adultos.find((a) => a.id === est?.adulto) ?? ajustes.adultos[0]
+  const transcurrido = est ? ahora - est.inicio : 0
+  const luz: Luz = !est ? 'manana' : transcurrido >= est.duracionMs ? 'noche' : transcurrido >= est.duracionMs * 0.75 ? 'atardecer' : 'manana'
+  const soloRincon = luz === 'noche'
+  const disponibles = juegosDisponibles(ajustes)
+  const rutaLugares = (est?.ruta ?? []).map((id) => disponibles.find((j) => j.id === id)?.lugar).filter(Boolean) as Lugar[]
+
+  const usadoHoyMin = sesionesHoy.reduce((s, x) => s + (x.fin ? (new Date(x.fin).getTime() - new Date(x.inicio).getTime()) / 60000 : 0), 0)
+  const sugerirDificil = proponerDiaDificil(severidad, hoy())
+
+  // Franja: saludo y mapa
+  useEffect(() => {
+    if (fase === 'saludo') setPropuestas([{ tipo: 'leer', texto: T.saludo(ajustes.nombresPersonajes.lia) }])
+    if (fase === 'mapa') setPropuestas(soloRincon
+      ? [{ tipo: 'leer', texto: T.atardecer }]
+      : [
+          ...(est?.diaDificil ? [{ tipo: 'objetivo' as const, texto: T.diaDificil }] : []),
+          ...(adulto?.objetivos.length ? [{ tipo: 'objetivo' as const, texto: adulto.objetivos[0] }] : []),
+          { tipo: 'nota', texto: 'Elige ella. Lo que brilla es la ruta de hoy · pero todo está abierto.' },
+          ...(est?.invitado ? [{ tipo: 'leer' as const, texto: T.invitadoSaludo }] : []),
+        ])
+  }, [fase, soloRincon]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const empezar = (adultoId: string, nivel: number, diaDificil: boolean, invitado: boolean) => {
+    const n = nivelEfectivo(nivel, diaDificil)
+    const dur = duracionSesion(ajustes.tiempos.sesionMin, ajustes.tiempos.topeDiarioMin, usadoHoyMin, diaDificil)
+    void db.ajustes.update('app', { 'valor.nivel': nivel } as never)
+    setEst({ inicio: Date.now(), adulto: adultoId, nivel: n, diaDificil, invitado, juegos: [], duracionMs: dur, ruta: rutaDelDia(disponibles, n, ayer, diaDificil) })
+    setFase('mapa')
+  }
+
+  const elegirLugar = (l: Lugar) => {
+    const js = juegosDeLugar(l, ajustes)
+    if (!js.length) return // lugar aún sin juegos: el personaje saluda y ya
+    setLugar(l)
+    if (js.length === 1) abrir(js[0])
+    else setFase('elegir')
+  }
+  const abrir = (j: ModuloJuego) => { setJuego(j); setPropuestas([]); setFase('juego') }
+
+  const terminarJuego = async () => {
+    if (!juego || !est) return
+    setEst({ ...est, juegos: [...est.juegos, juego.id] })
+    if (juego.id === 'rincon') { await cerrar(); return } // el Rincón no da recompensas ni cuenta nada
+    const p = await premiarJuego(juego.lugar)
+    setPegatina(p)
+    audio.celebracion()
+    setPropuestas([{ tipo: 'leer', texto: T.pegatina }])
+    setFase('pegatina')
+  }
+
+  const cerrar = async () => {
+    setFase('cierre')
+    void pantallaDespierta(false)
+  }
+
+  const guardarSesion = async (valoracion: RegSesion['valoracion']) => {
+    if (est) {
+      await db.sesiones.add({
+        inicio: `${hoy(new Date(est.inicio))}T${new Date(est.inicio).toTimeString().slice(0, 8)}`, fin: new Date().toISOString(),
+        adulto: est.adulto, juegos: est.juegos, nivel: est.nivel, diaDificil: est.diaDificil, valoracion,
+      })
+      await cerrarDia(['color-capa', 'decorado-teatro', 'color-bufanda', 'flor-jardin'][est.juegos.length % 4])
+    }
+    guardarEstado(null)
+    alSalir()
+  }
+
+  const ctx = juego && est ? {
+    nivel: est.nivel as Nivel, diaDificil: est.diaDificil, enfoque: ajustes.enfoque.tipo, nombres: ajustes.nombresPersonajes,
+    proponer: setPropuestas, terminar: terminarJuego, celebrar,
+  } : null
+
+  const franja = adulto && fase !== 'quien' && fase !== 'cierre' && (
+    <Franja propuestas={propuestas} lado={adulto.lado} tamano={ajustes.tamanoFranja} marcador={ajustes.marcadorRitmo} sps={ajustes.silabasPorSegundo}
+      alElogiar={() => { setCelebrar((c) => c + 1); audio.celebracion() }} />
+  )
+
+  return (
+    <>
+      {fase === 'saludo' && (
+        <Escena lugar="castillo" alCasita={() => setFase('quien')}>
+          <div className="saludo-amigos aparece">
+            <Tocable etiqueta="Lía" alTocar={() => setFase('quien')}><Lia pose="saludando" tamano={190} /></Tocable>
+            <Calma pose="saludando" tamano={170} /><Roco pose="saludando" tamano={200} /><Chispa pose="saludando" tamano={150} />
+          </div>
+        </Escena>
+      )}
+      {fase === 'quien' && (
+        <Quien ajustes={ajustes} sugerirDificil={sugerirDificil} usadoHoyMin={usadoHoyMin} alEmpezar={empezar} alSalir={alSalir} />
+      )}
+      {fase === 'mapa' && (
+        <Mapa luz={luz} ruta={soloRincon ? ['rincon'] : rutaLugares} soloRincon={soloRincon} estrellas={recompensas?.estrellas ?? 0} alElegir={elegirLugar} />
+      )}
+      {fase === 'elegir' && lugar && (
+        <Escena lugar={lugar} alCasita={() => setFase('mapa')}>
+          <div className="juego-fila">
+            {juegosDeLugar(lugar, ajustes).map((j) => (
+              <Tocable key={j.id} etiqueta={j.nombre} alTocar={() => abrir(j)}><Dibujo id={j.id === 'saltitos' ? 'oso' : j.id === 'puente' ? 'arbol' : 'estrella'} tamano={200} /></Tocable>
+            ))}
+          </div>
+        </Escena>
+      )}
+      {fase === 'juego' && juego && ctx && <juego.Componente ctx={ctx} />}
+      {fase === 'pegatina' && pegatina && (
+        <Escena lugar={juego?.lugar ?? 'castillo'} alCasita={() => setFase('mapa')}>
+          <Tocable etiqueta="Pegatina" clase="pegatina aparece" alTocar={() => setFase('mapa')}>
+            <Dibujo id={dibujoDePegatina(pegatina.pegatina)} tamano={240} />
+          </Tocable>
+          {pegatina.coleccionCompleta && <div className="fiesta" aria-hidden>{[...Array(12)].map((_, i) => <span key={i} style={{ left: `${8 + i * 7.5}%`, animationDelay: `${i * 0.3}s` }} />)}</div>}
+        </Escena>
+      )}
+      {fase === 'cierre' && <Cierre alGuardar={guardarSesion} />}
+      {franja}
+      {fase !== 'quien' && fase !== 'cierre' && <CandadoAdulto alAbrir={() => { guardarEstado(est); alMayores() }} />}
+    </>
+  )
+}
+
+/** ¿Quién juega hoy? Pantalla para el adulto: perfil, nivel, día difícil e invitado. */
+function Quien({ ajustes, sugerirDificil, usadoHoyMin, alEmpezar, alSalir }: {
+  ajustes: Ajustes; sugerirDificil: boolean; usadoHoyMin: number; alEmpezar: (a: string, n: number, d: boolean, i: boolean) => void; alSalir: () => void
+}) {
+  const [adulto, setAdulto] = useState(ajustes.adultos[0]?.id ?? '')
+  const [nivel, setNivel] = useState(ajustes.nivel ?? 1)
+  const [dificil, setDificil] = useState(sugerirDificil)
+  const [invitado, setInvitado] = useState(false)
+  const agotado = usadoHoyMin >= ajustes.tiempos.topeDiarioMin
+  return (
+    <main className="mayores quien">
+      <h2>¿Quién juega hoy?</h2>
+      <div className="m-fila">
+        {ajustes.adultos.map((a) => (
+          <button key={a.id} className={`m-opcion quien-adulto ${adulto === a.id ? 'sel' : ''}`} onClick={() => setAdulto(a.id)}>
+            <span style={{ fontSize: 40 }}>{a.avatar}</span><strong>{a.nombre}</strong>
+          </button>
+        ))}
+      </div>
+      <div className="m-opciones"><span>Qué invitamos a decir (escalera de frases)</span>
+        <div className="m-fila">
+          {['N0 · sin palabras', 'N1 · una palabra', 'N2 · dos o tres', 'N3 · frase corta', 'N4 · varias frases', 'N5 · charla libre'].map((t, n) => (
+            <button key={n} className={`m-chip ${nivel === n ? 'sel' : ''}`} onClick={() => setNivel(n)}>{t}</button>
+          ))}
+        </div>
+        <p className="m-ayuda">Las primeras semanas, N1–N2. Sube solo cuando le resulte claramente fácil varios días; baja sin dudar si le cuesta. Nunca limita lo que ella quiera contar.</p>
+      </div>
+      <label className="m-check"><input type="checkbox" checked={dificil} onChange={(e) => setDificil(e.target.checked)} /> Hoy le cuesta más</label>
+      {sugerirDificil && <p className="m-ayuda">Ayer el registro quedó bastante por encima de su media. Os proponemos un día tranquilo: más juego y canción, menos habla.</p>}
+      <label className="m-check"><input type="checkbox" checked={invitado} onChange={(e) => setInvitado(e.target.checked)} /> Trae un muñeco de invitado</label>
+      {agotado && <p className="m-aviso">Hoy ya habéis jugado {Math.round(usadoHoyMin)} minutos, el tope diario. La sesión irá directa al Rincón Tranquilo. ¿Y si probáis un Tiempo Especial sin tablet?</p>}
+      <div className="m-fila m-navegar">
+        <button className="m-boton-sec" onClick={alSalir}>Ahora no</button>
+        <button className="m-boton" disabled={!adulto} onClick={() => alEmpezar(adulto, nivel, dificil, invitado)}>Al valle</button>
+      </div>
+    </main>
+  )
+}
+
+/** Solo para el adulto: tarjeta de 10 segundos y misión del día. */
+function Cierre({ alGuardar }: { alGuardar: (v: RegSesion['valoracion']) => void }) {
+  const mision = useRef(MISIONES[Math.floor(Math.random() * MISIONES.length)]).current
+  return (
+    <main className="mayores quien">
+      <h2>¿Qué tal ha ido?</h2>
+      <div className="m-fila">
+        <button className="m-chip grande" onClick={() => alGuardar('bien')}>Bien</button>
+        <button className="m-chip grande" onClick={() => alGuardar('regular')}>Regular</button>
+        <button className="m-chip grande" onClick={() => alGuardar('dificil')}>Difícil</button>
+      </div>
+      <div className="m-tarjeta" style={{ marginTop: 20 }}>
+        <h3>Misión para fuera de la pantalla</h3>
+        <p style={{ fontSize: 22 }}>{mision.replace(/ · /g, ' ')}</p>
+        <p className="m-ayuda">Sin prisa y sin tener que hablar: lo importante es hacerlo juntos.</p>
+      </div>
+    </main>
+  )
+}

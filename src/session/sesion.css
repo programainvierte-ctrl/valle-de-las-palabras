@@ -1,0 +1,8 @@
+.saludo-amigos { display: flex; align-items: flex-end; gap: 24px; margin-top: 60px; }
+.quien { max-width: 860px; }
+.quien-adulto { width: auto; flex-direction: row; align-items: center; gap: 12px; min-width: 200px; }
+.pegatina { border-radius: 50%; padding: 30px; background: #fff; box-shadow: 0 0 0 10px #fff, 0 12px 30px rgba(74, 59, 71, 0.2); }
+.fiesta span { position: absolute; top: -20px; width: 14px; height: 14px; border-radius: 50%; background: var(--rosa); animation: confeti 6s linear forwards; }
+.fiesta span:nth-child(3n) { background: var(--amarillo); } .fiesta span:nth-child(3n + 1) { background: var(--verde-agua); }
+@keyframes confeti { to { transform: translateY(110dvh) rotate(200deg); } }
+@media (prefers-reduced-motion: reduce) { .fiesta { display: none; } }

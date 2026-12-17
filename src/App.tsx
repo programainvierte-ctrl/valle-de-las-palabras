@@ -6,9 +6,8 @@ import { useAjustes } from './data/hooks'
 import { Bienvenida } from './parents/Bienvenida'
 import { CandadoAdulto } from './parents/Cierre'
 import { ZonaMayores } from './parents/ZonaMayores'
-import { pantallaDespierta } from './platform/plataforma'
 import { HojaEstilo } from './screens/HojaEstilo'
-import { Mapa } from './world/Mapa'
+import { Sesion } from './session/Sesion'
 import './app.css'
 import './parents/mayores.css'
 
@@ -33,17 +32,11 @@ export default function App() {
   const jugar = async () => {
     await audio.despertar() // el audio solo arranca dentro de un gesto
     audio.celebracion()
-    void pantallaDespierta(true)
     setPantalla('mapa')
   }
 
   if (pantalla === 'mapa')
-    return (
-      <>
-        <Mapa />
-        <CandadoAdulto alAbrir={() => { void pantallaDespierta(false); setPantalla('mayores') }} />
-      </>
-    )
+    return <Sesion ajustes={ajustes} alSalir={() => setPantalla('portada')} alMayores={() => setPantalla('mayores')} />
 
   return (
     <main className="inicio">

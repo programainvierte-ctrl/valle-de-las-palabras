@@ -22,3 +22,7 @@
   transform: translate(-50%, 0) scale(1.08);
   box-shadow: 0 0 0 10px rgba(251, 217, 229, 0.9), 0 0 40px 10px rgba(247, 220, 122, 0.5);
 }
+.lugar-ruta { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.6), 0 0 34px 8px rgba(247, 220, 122, 0.55); animation: ruta 4s var(--suave) infinite; }
+@keyframes ruta { 0%, 100% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.6), 0 0 24px 4px rgba(247, 220, 122, 0.4); } 50% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.6), 0 0 40px 12px rgba(247, 220, 122, 0.65); } }
+.lugar-dormido { opacity: 0.55; filter: saturate(0.6); }
+@media (prefers-reduced-motion: reduce) { .lugar-ruta { animation: none; } }
