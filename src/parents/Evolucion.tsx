@@ -5,6 +5,7 @@ import { patrones, porDiaSemana, porEtiqueta, tendencia } from '../data/estadist
 import type { Ajustes, Severidad } from '../data/modelo'
 import { CONTEXTO_MESES, LECTURA_TENDENCIA, NOTA_TENDENCIA, RECOMENDACION_LOGOPEDA } from '../content/mayores'
 import { GraficoSR } from './GraficoSR'
+import { ComoLoVive, Constancia } from './ComoLoVive'
 
 const VISTAS: [string, number | null][] = [['2 semanas', 14], ['3 meses', 91], ['Todo', null]]
 
@@ -51,6 +52,8 @@ export function Evolucion({ ajustes, regs }: { ajustes: Ajustes; regs: Severidad
           <p className="m-ayuda">{RECOMENDACION_LOGOPEDA}</p>
         </div>
       )}
+      <ComoLoVive />
+      <Constancia ajustes={ajustes} />
       <div className="m-tarjeta">
         <h3>Patrones</h3>
         <p className="m-ayuda">Solo aparecen cuando hay al menos 10 días en una categoría. «Suele coincidir con» no quiere decir «es la causa».</p>

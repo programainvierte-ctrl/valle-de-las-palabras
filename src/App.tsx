@@ -8,10 +8,11 @@ import { CandadoAdulto } from './parents/Cierre'
 import { ZonaMayores } from './parents/ZonaMayores'
 import { HojaEstilo } from './screens/HojaEstilo'
 import { Sesion } from './session/Sesion'
+import { TiempoEspecial } from './special/TiempoEspecial'
 import './app.css'
 import './parents/mayores.css'
 
-type Pantalla = 'portada' | 'mapa' | 'mayores' | 'bienvenida' | 'estilo'
+type Pantalla = 'portada' | 'mapa' | 'mayores' | 'bienvenida' | 'estilo' | 'especial'
 
 export default function App() {
   const { ajustes, cargando } = useAjustes()
@@ -26,8 +27,9 @@ export default function App() {
   if (pantalla === 'estilo') return <HojaEstilo alVolver={() => { location.hash = ''; setPantalla('portada') }} />
   if (!ajustes.bienvenidaHecha || pantalla === 'bienvenida')
     return <Bienvenida inicial={ajustes} alTerminar={() => setPantalla(ajustes.bienvenidaHecha ? 'mayores' : 'portada')} />
+  if (pantalla === 'especial') return <TiempoEspecial ajustes={ajustes} alSalir={() => setPantalla('portada')} />
   if (pantalla === 'mayores')
-    return <ZonaMayores ajustes={ajustes} alSalir={() => setPantalla('portada')} alRepasarBienvenida={() => setPantalla('bienvenida')} />
+    return <ZonaMayores ajustes={ajustes} alSalir={() => setPantalla('portada')} alRepasarBienvenida={() => setPantalla('bienvenida')} alTiempoEspecial={() => setPantalla('especial')} />
 
   const jugar = async () => {
     await audio.despertar() // el audio solo arranca dentro de un gesto
@@ -44,6 +46,7 @@ export default function App() {
       <Lia pose="saludando" tamano={260} />
       <p className="inicio-saludo">{paraNina.saludoLia}</p>
       <button className="boton-jugar" onClick={jugar}>{mayores.botonJugar}</button>
+      <button className="boton-especial" onClick={() => setPantalla('especial')}>Tiempo Especial · sin tablet</button>
       <CandadoAdulto alAbrir={() => setPantalla('mayores')} />
     </main>
   )

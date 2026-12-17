@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, hoy } from '../data/db'
 import type { Ajustes } from '../data/modelo'
 import { RegistroSR } from './RegistroSR'
+import { textoObjetivo } from '../content/objetivos'
+import { lunes } from './SemanaTE'
 
 export function Hoy({ ajustes }: { ajustes: Ajustes }) {
   const fecha = hoy()
@@ -13,8 +15,21 @@ export function Hoy({ ajustes }: { ajustes: Ajustes }) {
     await db.frases.add({ fecha, texto: texto.trim() })
     setTexto('')
   }
+  const tesHoy = useLiveQuery(() => db.tiemposEspeciales.where('fecha').equals(fecha).toArray(), [fecha]) ?? []
+  const sesHoy = useLiveQuery(() => db.sesiones.where('inicio').startsWith(fecha).toArray(), [fecha]) ?? []
+  const tesSemana = useLiveQuery(() => db.tiemposEspeciales.where('fecha').aboveOrEqual(lunes()).toArray(), []) ?? []
   return (
     <>
+      <div className="m-tarjeta">
+        <h3>Plan de hoy</h3>
+        <ul className="m-lista">
+          {ajustes.adultos.map((a) => (
+            <li key={a.id}>{a.avatar} Tiempo Especial de {a.nombre}: {tesHoy.some((t) => t.adulto === a.id) ? 'hecho' : 'pendiente'}
+              {' '}({tesSemana.filter((t) => t.adulto === a.id).length} de {a.metaSemanal} esta semana){a.objetivos[0] ? ` · Objetivo: ${textoObjetivo(a.objetivos[0])}` : ''}</li>
+          ))}
+          <li>Sesión de juego en el valle: {sesHoy.length ? 'hecha' : 'pendiente'}</li>
+        </ul>
+      </div>
       <RegistroSR adultos={ajustes.adultos} conLogopeda={ajustes.enfoque.tipo !== 'base'} />
       <div className="m-tarjeta">
         <h3>Frases bonitas de hoy</h3>

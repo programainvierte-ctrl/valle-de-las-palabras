@@ -125,9 +125,10 @@ export interface FraseBonita {
 
 export interface RevisionSemanal {
   semana: string // AAAA-MM-DD del lunes
-  fuerza: boolean
-  evita: boolean
-  frustracion: boolean
+  fuerza?: boolean
+  evita?: boolean
+  frustracion?: boolean
+  aprendido?: string // «Esta semana he aprendido que…»
 }
 
 export interface Recompensas {

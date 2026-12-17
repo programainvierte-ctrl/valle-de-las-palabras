@@ -69,3 +69,20 @@ summary { font-weight: 700; min-height: 44px; display: flex; align-items: center
 .m-suma { font-size: 26px; font-weight: 800; }
 .tarjeta-adulto .m-fila { justify-content: center; }
 .tarjeta-adulto .m-boton { min-width: 76px; font-size: 22px; }
+.te-fila { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid #f3ebe5; }
+.te-puntos { display: flex; gap: 6px; }
+.te-puntos span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--rosa); }
+.te-puntos span.on { background: var(--rosa); }
+.leccion p { max-width: 68ch; }
+.hoja-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media print {
+  body * { visibility: hidden; }
+  .imprimible, .imprimible * { visibility: visible; }
+  .imprimible { position: absolute; inset: 0; box-shadow: none; }
+  .no-imprimir { display: none !important; }
+  .mayores { height: auto; overflow: visible; }
+}
+.informe-tabla { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+.informe-tabla th { text-align: left; padding: 6px 12px 6px 0; width: 34%; color: var(--tinta-suave); font-weight: 700; vertical-align: top; }
+.informe-tabla td { padding: 6px 0; }
+.informe-tabla tr { border-bottom: 1px solid #f3ebe5; }

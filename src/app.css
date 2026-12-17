@@ -11,3 +11,4 @@
   border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.5); color: var(--tinta-suave); opacity: 0.6; display: grid; place-items: center;
   transition: background 3s linear; }
 .candado-cargando { background: var(--rosa); opacity: 1; }
+.boton-especial { margin-top: 6px; min-height: 56px; padding: 0 28px; border: none; border-radius: 28px; background: var(--noche); color: #fdf1e6; font-weight: 800; font-size: 19px; }
