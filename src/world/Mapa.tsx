@@ -114,7 +114,7 @@ export function Mapa({ luz = 'manana', alElegir, ruta = [], soloRincon = false, 
         <Luna />
       </Boton>
       {alTesoro && (
-        <button className="lugar tesoro-boton" style={{ left: '5%', top: '84%' }} aria-label="Mi tesoro" onPointerDown={(e) => { if (e.isPrimary) { audio.toque(); alTesoro() } }}>
+        <button className="lugar tesoro-boton" style={{ left: '5%', top: '84%' }} aria-label="Mi tesoro" onPointerDown={() => { audio.toque(); alTesoro() }}>
           <Cofre />
         </button>
       )}
@@ -130,10 +130,7 @@ function Boton({ lugar, estilo, activo, alTocar, children, ruta, dormido }: {
       className={`lugar ${activo ? 'lugar-activo' : ''} ${ruta ? 'lugar-ruta' : ''} ${dormido ? 'lugar-dormido' : ''}`}
       style={estilo}
       aria-label={lugar}
-      onPointerDown={(e) => {
-        if (!e.isPrimary) return // ignora los dedos adicionales
-        alTocar(lugar)
-      }}
+      onPointerDown={() => alTocar(lugar)} // responde a cualquier dedo: puede haber una palma apoyada o el dedo del adulto en su franja
     >
       {children}
     </button>

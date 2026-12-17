@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { album as T } from '../../content/juegos'
-import { db } from '../../data/db'
+import { fotosDelAlbum } from '../../data/db'
 import { Calma, Chispa, Lia, Roco } from '../../characters'
 import { Escena, Tocable } from '../Escena'
 import type { ContextoJuego, ModuloJuego } from '../tipos'
@@ -10,7 +10,7 @@ const MARCOS = ['#f4a6c0', '#8db36b', '#f7dc7a', '#c9b3e6']
 
 /** 14 · El álbum: fotos que añaden los adultos, una a una, con marcos. Nunca salen del iPad. */
 function Album({ ctx }: { ctx: ContextoJuego }) {
-  const fotos = useLiveQuery(() => db.fotos.where('tipo').anyOf('album', 'invitado').toArray(), [])
+  const fotos = useLiveQuery(() => fotosDelAlbum(), [])
   const urls = useMemo(() => (fotos ?? []).map((f) => URL.createObjectURL(f.blob)), [fotos])
   useEffect(() => () => urls.forEach(URL.revokeObjectURL), [urls])
   const [i, setI] = useState(0)

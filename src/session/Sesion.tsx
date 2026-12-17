@@ -22,6 +22,7 @@ import { tesoro as TESORO } from '../content/juegos'
 import { Mapa, type Luz } from '../world/Mapa'
 import { guardarEstado, leerEstado, type EstadoSesion } from './estado'
 import { duracionSesion, nivelEfectivo, rutaDelDia } from './planificador'
+import { RedDeSeguridad } from '../platform/RedDeSeguridad'
 import './sesion.css'
 
 type Fase = 'saludo' | 'quien' | 'mapa' | 'elegir' | 'juego' | 'pegatina' | 'cierre' | 'tesoro' | 'carta'
@@ -90,10 +91,12 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
     if (js.length === 1) abrir(js[0])
     else setFase('elegir')
   }
-  const abrir = (j: ModuloJuego) => { setJuego(j); setPropuestas([]); setFase('juego') }
+  const abrir = (j: ModuloJuego) => { terminando.current = false; setJuego(j); setPropuestas([]); setFase('juego') }
 
+  const terminando = useRef(false)
   const terminarJuego = async () => {
-    if (!juego || !est) return
+    if (!juego || !est || terminando.current) return // dos dedos a la vez no dan dos pegatinas
+    terminando.current = true
     setEst({ ...est, juegos: [...est.juegos, juego.id] })
     if (juego.id === 'rincon') { await cerrar(); return } // el Rincón no da recompensas ni cuenta nada
     const p = await premiarJuego(juego.lugar)
@@ -167,7 +170,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
           </div>
         </Escena>
       )}
-      {fase === 'juego' && juego && ctx && <juego.Componente ctx={ctx} />}
+      {fase === 'juego' && juego && ctx && <RedDeSeguridad key={juego.id} alFallar={() => { setJuego(null); setFase('mapa') }}><juego.Componente ctx={ctx} /></RedDeSeguridad>}
       {fase === 'pegatina' && pegatina && (
         <Escena lugar={juego?.lugar ?? 'castillo'} alCasita={() => setFase('mapa')}>
           <Tocable etiqueta="Pegatina" clase="pegatina aparece" alTocar={() => setFase('mapa')}>

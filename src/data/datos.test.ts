@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
-import { ValleDB, guardarAjustes, leerAjustes } from './db'
+import { ValleDB, fotosDelAlbum, guardarAjustes, leerAjustes } from './db'
 import { exportar, importar, borrarTodo } from './copia'
 import { mediaMovil, tendencia, proponerDiaDificil, patrones, porDiaSemana } from './estadisticas'
 import type { Severidad } from './modelo'
@@ -27,6 +27,15 @@ describe('copia de seguridad', () => {
 
   it('rechaza archivos que no son copias', async () => {
     await expect(importar({ cosa: 1 } as never, new ValleDB('prueba-mala'))).rejects.toThrow()
+  })
+})
+
+describe('fotos del álbum', () => {
+  it('se leen sin error, con y sin fotos', async () => {
+    const base = new ValleDB('prueba-album')
+    expect(await fotosDelAlbum(base)).toEqual([])
+    await base.fotos.add({ fecha: '2026-01-01', tipo: 'album', blob: new Blob(['x']) })
+    expect((await fotosDelAlbum(base)).length).toBe(1)
   })
 })
 

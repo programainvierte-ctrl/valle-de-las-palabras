@@ -16,7 +16,7 @@ export function Escena({ lugar, alCasita, children, estilo }: { lugar: string; a
   return (
     <div className="escena" style={{ background: FONDOS[lugar], ...estilo }}>
       {children}
-      <button className="casita" aria-label="Volver al mapa" onPointerDown={(e) => { if (e.isPrimary) { audio.toque(); alCasita() } }}>
+      <button className="casita" aria-label="Volver al mapa" onPointerDown={() => { audio.toque(); alCasita() }}>
         <svg viewBox="0 0 100 100" width={64} height={64} aria-hidden>
           <path d="M14 50 L50 18 L86 50Z" fill="#d96f98" /><rect x={24} y={46} width={52} height={40} rx={8} fill="#fbd9e5" /><rect x={42} y={60} width={16} height={26} rx={5} fill="#b07a4f" />
         </svg>
@@ -25,11 +25,11 @@ export function Escena({ lugar, alCasita, children, estilo }: { lugar: string; a
   )
 }
 
-/** Botón grande para manos de 3 años: ≥96 px, sin texto, responde al primer dedo. */
+/** Botón grande para manos de 3 años: ≥96 px, sin texto. Responde a cualquier dedo, aunque haya una palma apoyada o el adulto esté tocando su franja. */
 export function Tocable({ alTocar, children, clase = '', etiqueta, estilo }: { alTocar: () => void; children: ReactNode; clase?: string; etiqueta: string; estilo?: CSSProperties }) {
   return (
     <button className={`tocable ${clase}`} aria-label={etiqueta} style={estilo}
-      onPointerDown={(e) => { if (!e.isPrimary) return; audio.toque(); alTocar() }}>
+      onPointerDown={() => { audio.toque(); alTocar() }}>
       {children}
     </button>
   )

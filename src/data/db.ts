@@ -63,3 +63,8 @@ export function hoy(d = new Date()): string {
   const z = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`
 }
+
+/** Fotos que enseña el juego «El álbum». `tipo` no es un índice de la tabla: se filtra en memoria. */
+export async function fotosDelAlbum(base: ValleDB = db): Promise<Foto[]> {
+  return (await base.fotos.toArray()).filter((f) => f.tipo === 'album' || f.tipo === 'invitado')
+}
