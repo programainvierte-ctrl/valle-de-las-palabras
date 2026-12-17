@@ -1,0 +1,71 @@
+.mayores { max-width: 980px; margin: 0 auto; padding: 20px 28px 80px; height: 100dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  font-size: var(--cuerpo-mayores); line-height: 1.5; -webkit-user-select: text; user-select: text; }
+.mayores h1 { font-size: 28px; margin: 0; font-weight: 800; }
+.mayores h2 { font-size: 26px; font-weight: 800; margin: 8px 0 12px; }
+.mayores h3 { font-size: 20px; font-weight: 800; margin: 0 0 8px; }
+.mayores h4 { font-size: 17px; margin: 12px 0 4px; }
+.mayores input, .mayores textarea { font: inherit; font-size: 17px; padding: 10px 12px; border-radius: 12px; border: 2px solid #e7d9d0; background: #fff; color: var(--tinta); }
+.mayores input:focus, .mayores textarea:focus { outline: 3px solid var(--rosa); border-color: transparent; }
+.m-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.m-pestanas { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 16px; }
+.m-pestanas button { border: none; border-radius: 999px; padding: 10px 18px; min-height: 44px; background: var(--papel); font-weight: 700; color: var(--tinta); }
+.m-pestanas button.sel { background: var(--tinta); color: #fff; }
+.m-tarjeta { background: #fff; border-radius: 22px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 2px 0 rgba(74, 59, 71, 0.06), 0 8px 20px rgba(74, 59, 71, 0.06); }
+.m-tarjeta.peligro { border: 2px solid #f0d6c8; }
+.m-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.m-entre { justify-content: space-between; }
+.m-boton, .m-boton-sec, .m-boton-peligro { border: none; border-radius: 14px; padding: 10px 20px; min-height: 48px; font-weight: 800; }
+.m-boton { background: var(--tinta); color: #fff; }
+.m-boton:disabled { opacity: 0.35; }
+.m-boton-sec { background: var(--rosa-suave); color: var(--tinta); }
+.m-boton-peligro { background: #8a4b5f; color: #fff; }
+.m-enlace { background: none; border: none; text-decoration: underline; color: var(--tinta-suave); min-height: 44px; padding: 0 8px; }
+.m-chip { border: 2px solid #e7d9d0; background: #fff; border-radius: 999px; padding: 8px 14px; min-height: 44px; font-weight: 600; color: var(--tinta); }
+.m-chip.sel { background: var(--rosa-suave); border-color: var(--rosa-hondo); }
+.m-chip.grande { padding: 12px 28px; font-size: 19px; }
+.m-escala { display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px; margin: 8px 0; }
+.m-punto { border: 2px solid #e7d9d0; background: #fff; border-radius: 14px; min-height: 56px; font-size: 20px; font-weight: 800; color: var(--tinta); }
+.m-escala.pequena .m-punto { min-height: 44px; font-size: 16px; }
+.m-punto.sel { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+.m-anclas { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--tinta-suave); }
+.m-ayuda { color: var(--tinta-suave); margin: 0 0 6px; }
+.m-ok { color: #3d6b2c; font-weight: 700; }
+.m-aviso { background: #fff4e5; border-radius: 14px; padding: 12px 14px; }
+.m-banda { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff4e5; border-radius: 16px; padding: 10px 14px; margin-bottom: 10px; }
+.m-campo { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; font-weight: 600; }
+.m-campo input[type='range'] { padding: 0; border: none; accent-color: var(--rosa-hondo); }
+.m-check, .m-interruptor { display: flex; gap: 12px; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 600; }
+.m-check { justify-content: flex-start; }
+.m-interruptor input, .m-check input { width: 26px; height: 26px; accent-color: var(--rosa-hondo); }
+.m-detalles { border-top: 1px solid #f0e6df; margin-top: 8px; padding-top: 8px; }
+.m-opciones { margin: 10px 0; }
+.m-opciones > span { display: block; font-weight: 600; margin-bottom: 6px; }
+.m-lista { padding-left: 20px; }
+.m-input-flex { flex: 1; min-width: 200px; }
+.m-grafico { width: 100%; height: auto; }
+.m-leyenda { font-size: 14px; color: var(--tinta-suave); }
+.m-leyenda .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--rosa); vertical-align: middle; }
+.m-leyenda .linea { display: inline-block; width: 20px; height: 4px; border-radius: 2px; background: var(--rosa-hondo); vertical-align: middle; }
+.m-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 14px; }
+.m-externo { color: var(--tinta-suave); font-size: 14px; }
+.m-adulto { background: var(--papel); border-radius: 18px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.m-avatar { font-size: 28px; width: 52px; height: 52px; border-radius: 50%; border: 2px solid transparent; background: #fff; }
+.m-avatar.sel { border-color: var(--rosa-hondo); background: var(--rosa-suave); }
+.m-opcion { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; border: 2px solid #e7d9d0; background: #fff;
+  border-radius: 16px; padding: 12px 16px; margin: 6px 0; color: var(--tinta); }
+.m-opcion.sel { border-color: var(--rosa-hondo); background: var(--rosa-suave); }
+.m-opcion span { font-size: 15px; color: var(--tinta-suave); }
+.m-confirmar { background: #fff4e5; border-radius: 16px; padding: 12px 14px; margin-top: 8px; }
+.m-pasos { color: var(--tinta-suave); font-weight: 700; margin: 0; }
+.m-navegar { margin-top: 20px; justify-content: flex-end; }
+.bienvenida { max-width: 760px; }
+details { margin: 8px 0; }
+summary { font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+
+/* Cierre para adultos */
+.velo-adulto { position: fixed; inset: 0; background: rgba(46, 58, 102, 0.45); display: grid; place-items: center; z-index: 50; }
+.tarjeta-adulto { background: #fff; border-radius: 26px; padding: 24px 28px; text-align: center; min-width: 320px; }
+.m-titulo { font-weight: 800; font-size: 20px; margin: 0; }
+.m-suma { font-size: 26px; font-weight: 800; }
+.tarjeta-adulto .m-fila { justify-content: center; }
+.tarjeta-adulto .m-boton { min-width: 76px; font-size: 22px; }

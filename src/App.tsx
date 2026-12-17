@@ -1,20 +1,34 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { audio } from './audio/engine'
 import { Lia } from './characters'
 import { mayores, paraNina } from './content/es'
-import { esAppInstalada, pantallaDespierta, pedirPersistencia } from './platform/plataforma'
+import { useAjustes } from './data/hooks'
+import { Bienvenida } from './parents/Bienvenida'
+import { CandadoAdulto } from './parents/Cierre'
+import { ZonaMayores } from './parents/ZonaMayores'
+import { pantallaDespierta } from './platform/plataforma'
 import { HojaEstilo } from './screens/HojaEstilo'
 import { Mapa } from './world/Mapa'
 import './app.css'
+import './parents/mayores.css'
 
-type Pantalla = 'inicio' | 'mapa' | 'estilo'
+type Pantalla = 'portada' | 'mapa' | 'mayores' | 'bienvenida' | 'estilo'
 
 export default function App() {
-  const [pantalla, setPantalla] = useState<Pantalla>(() => (location.hash === '#estilo' ? 'estilo' : 'inicio'))
+  const { ajustes, cargando } = useAjustes()
+  const [pantalla, setPantalla] = useState<Pantalla>(() => (location.hash === '#estilo' ? 'estilo' : 'portada'))
 
   useEffect(() => {
-    if (esAppInstalada()) void pedirPersistencia()
-  }, [])
+    audio.musica = ajustes.musica
+    audio.efectos = ajustes.efectos
+  }, [ajustes.musica, ajustes.efectos])
+
+  if (cargando) return <main className="inicio" />
+  if (pantalla === 'estilo') return <HojaEstilo alVolver={() => { location.hash = ''; setPantalla('portada') }} />
+  if (!ajustes.bienvenidaHecha || pantalla === 'bienvenida')
+    return <Bienvenida inicial={ajustes} alTerminar={() => setPantalla(ajustes.bienvenidaHecha ? 'mayores' : 'portada')} />
+  if (pantalla === 'mayores')
+    return <ZonaMayores ajustes={ajustes} alSalir={() => setPantalla('portada')} alRepasarBienvenida={() => setPantalla('bienvenida')} />
 
   const jugar = async () => {
     await audio.despertar() // el audio solo arranca dentro de un gesto
@@ -23,12 +37,11 @@ export default function App() {
     setPantalla('mapa')
   }
 
-  if (pantalla === 'estilo') return <HojaEstilo alVolver={() => { location.hash = ''; setPantalla('inicio') }} />
   if (pantalla === 'mapa')
     return (
       <>
         <Mapa />
-        <CandadoAdulto alAbrir={() => { void pantallaDespierta(false); setPantalla('inicio') }} />
+        <CandadoAdulto alAbrir={() => { void pantallaDespierta(false); setPantalla('mayores') }} />
       </>
     )
 
@@ -38,33 +51,7 @@ export default function App() {
       <Lia pose="saludando" tamano={260} />
       <p className="inicio-saludo">{paraNina.saludoLia}</p>
       <button className="boton-jugar" onClick={jugar}>{mayores.botonJugar}</button>
-      <button className="enlace-mayores" onClick={() => { location.hash = 'estilo'; setPantalla('estilo') }}>
-        {mayores.hojaEstilo}
-      </button>
-      <p className="aviso">{mayores.avisoNoSanitario}</p>
+      <CandadoAdulto alAbrir={() => setPantalla('mayores')} />
     </main>
-  )
-}
-
-/** Gesto de adulto: mantener 3 segundos un candado pequeño. (La suma llega en la Fase 2.) */
-function CandadoAdulto({ alAbrir }: { alAbrir: () => void }) {
-  const t = useRef<number | undefined>(undefined)
-  const [cargando, setCargando] = useState(false)
-  const soltar = () => { window.clearTimeout(t.current); setCargando(false) }
-  return (
-    <button
-      className={`candado ${cargando ? 'candado-cargando' : ''}`}
-      aria-label="Zona de mayores"
-      onPointerDown={() => { setCargando(true); t.current = window.setTimeout(alAbrir, 3000) }}
-      onPointerUp={soltar}
-      onPointerLeave={soltar}
-      onPointerCancel={soltar}
-      onContextMenu={(e) => e.preventDefault()}
-    >
-      <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden>
-        <rect x={5} y={11} width={14} height={10} rx={3} fill="currentColor" />
-        <path d="M 8 11 V 8 a 4 4 0 0 1 8 0 V 11" stroke="currentColor" strokeWidth={2.4} fill="none" />
-      </svg>
-    </button>
   )
 }
