@@ -8,13 +8,20 @@ import { CandadoAdulto } from './parents/Cierre'
 import { ZonaMayores } from './parents/ZonaMayores'
 import { HojaEstilo } from './screens/HojaEstilo'
 import { Sesion } from './session/Sesion'
+import { guardarEstado } from './session/estado'
 import { TiempoEspecial } from './special/TiempoEspecial'
+import { RedDeSeguridad } from './platform/RedDeSeguridad'
 import './app.css'
 import './parents/mayores.css'
 
 type Pantalla = 'portada' | 'mapa' | 'mayores' | 'bienvenida' | 'estilo' | 'especial'
 
 export default function App() {
+  // Si algo falla fuera de un juego, se vuelve a cargar en calma en vez de dejar la pantalla en blanco.
+  return <RedDeSeguridad alFallar={() => { guardarEstado(null); location.reload() }}><Contenido /></RedDeSeguridad>
+}
+
+function Contenido() {
   const { ajustes, cargando } = useAjustes()
   const [pantalla, setPantalla] = useState<Pantalla>(() => (location.hash === '#estilo' ? 'estilo' : 'portada'))
 

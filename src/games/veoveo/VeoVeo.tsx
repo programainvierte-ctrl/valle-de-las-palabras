@@ -30,7 +30,7 @@ function VeoVeo({ ctx }: { ctx: ContextoJuego }) {
         const visto = hallados.includes(c)
         return (
           <button key={c} className={`veo-cosa ${visto ? 'vista' : ''}`} style={{ left: `${SITIOS[i][0]}%`, top: `${SITIOS[i][1]}%` }} aria-label={c}
-            onPointerDown={(e) => { if (!e.isPrimary || visto) return; audio.celebracion(); setHallados((h) => [...h, c]) }}>
+            onPointerDown={() => { if (visto) return; audio.celebracion(); setHallados((h) => (h.includes(c) ? h : [...h, c])) }}>
             <Dibujo id={c} tamano={110} />
             {!visto && <svg className="veo-mata" viewBox="0 0 100 60" aria-hidden><ellipse cx={50} cy={40} rx={52} ry={30} fill="#7aa75a" /><ellipse cx={30} cy={30} rx={24} ry={20} fill="#8db36b" /><ellipse cx={70} cy={28} rx={22} ry={18} fill="#5f8a45" /></svg>}
           </button>

@@ -30,7 +30,7 @@ function Rincon({ ctx }: { ctx: ContextoJuego }) {
     <Escena lugar="rincon" alCasita={ctx.terminar}>
       {estrellas.map((e, i) => (
         <button key={i} className={`rincon-estrella ${encendidas.has(i) ? 'on' : ''}`} style={{ left: `${e.x}%`, top: `${e.y}%`, width: e.r * 4, height: e.r * 4 }}
-          aria-label="Estrella" onPointerDown={(ev) => ev.isPrimary && encender(i)}>
+          aria-label="Estrella" onPointerDown={() => encender(i)}>
           <svg viewBox="0 0 100 100" aria-hidden><path d="M50 12 L60 38 L88 40 L66 58 L74 86 L50 70 L26 86 L34 58 L12 40 L40 38Z" /></svg>
         </button>
       ))}

@@ -11,7 +11,7 @@ export function CandadoAdulto({ alAbrir }: { alAbrir: () => void }) {
     <button
       className={`candado ${cargando ? 'candado-cargando' : ''}`}
       aria-label="Zona de mayores: mantener pulsado"
-      onPointerDown={(e) => { if (!e.isPrimary) return; setCargando(true); t.current = window.setTimeout(() => { setCargando(false); setSuma(true) }, 3000) }}
+      onPointerDown={() => { window.clearTimeout(t.current); setCargando(true); t.current = window.setTimeout(() => { setCargando(false); setSuma(true) }, 3000) }}
       onPointerUp={soltar}
       onPointerLeave={soltar}
       onPointerCancel={soltar}
