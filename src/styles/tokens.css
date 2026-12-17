@@ -1,0 +1,34 @@
+/* Paleta del valle: ocho colores más neutros. El rosa es el acento general. */
+:root {
+  --rosa: #f4a6c0;
+  --rosa-suave: #fbd9e5;
+  --rosa-hondo: #d96f98;
+  --lila: #c9b3e6;
+  --verde-agua: #9ed9cc;
+  --musgo: #8db36b;
+  --musgo-hondo: #5f8a45;
+  --ocre: #d9a55b;
+  --cielo: #a9d3f0;
+  --melocoton: #f7c59f;
+  --amarillo: #f7dc7a;
+  --noche: #2e3a66;
+
+  --crema: #fff8f2;
+  --papel: #fdf1e6;
+  --tinta: #4a3b47;
+  --tinta-suave: #7a6873;
+  --blanco: #ffffff;
+
+  --sombra: 0 6px 0 rgba(74, 59, 71, 0.12), 0 12px 24px rgba(74, 59, 71, 0.1);
+  --radio: 28px;
+  --toque-min: 96px; /* zonas táctiles de la niña */
+  --lento: 900ms;
+  --suave: cubic-bezier(0.45, 0, 0.25, 1);
+
+  --letra: 'Nunito Variable', system-ui, sans-serif;
+  --cuerpo-mayores: 17px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --lento: 1ms; }
+}

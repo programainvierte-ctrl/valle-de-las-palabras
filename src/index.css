@@ -1,0 +1,47 @@
+@import '@fontsource-variable/nunito';
+@import './styles/tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  height: 100%;
+  background: var(--crema);
+  color: var(--tinta);
+  font-family: var(--letra);
+  font-size: var(--cuerpo-mayores);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* Respiración y parpadeo: lentos, nunca vibran. */
+@keyframes respirar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.025); } }
+@keyframes parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes parpadeo-lento { 0%, 85%, 100% { transform: scaleY(1); } 90%, 93% { transform: scaleY(0.1); } }
+@keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes saludar { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(18deg); } }
+
+.respira { animation: respirar 4s var(--suave) infinite; transform-origin: 50% 100%; transform-box: fill-box; }
+.parpadea { animation: parpadeo 5s linear infinite; transform-origin: center; transform-box: fill-box; }
+.parpadea-lento { animation: parpadeo-lento 6s linear infinite; transform-origin: center; transform-box: fill-box; }
+.flota { animation: flotar 5s var(--suave) infinite; }
+.saluda { animation: saludar 2.4s var(--suave) infinite; transform-box: fill-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  .respira, .parpadea, .parpadea-lento, .flota, .saluda { animation: none; }
+}

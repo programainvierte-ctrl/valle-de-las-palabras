@@ -1,0 +1,13 @@
+.inicio { height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center;
+  background: linear-gradient(#bfe3f7, #fff1e4 60%, #d7ecc4); }
+.inicio h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 900; margin: 0; color: var(--rosa-hondo); }
+.inicio-saludo { font-size: 24px; font-weight: 700; margin: 0; }
+.boton-jugar { margin-top: 8px; min-width: 240px; min-height: 96px; border: none; border-radius: 48px; font-size: 34px; font-weight: 900;
+  background: var(--rosa); color: var(--blanco); box-shadow: 0 8px 0 var(--rosa-hondo), 0 16px 30px rgba(217, 111, 152, 0.35); }
+.boton-jugar:active { transform: translateY(4px); box-shadow: 0 4px 0 var(--rosa-hondo); }
+.enlace-mayores { background: none; border: none; color: var(--tinta-suave); text-decoration: underline; min-height: 44px; }
+.aviso { max-width: 640px; font-size: 15px; color: var(--tinta-suave); margin: 0; }
+.candado { position: fixed; top: calc(env(safe-area-inset-top) + 64px); left: calc(env(safe-area-inset-left) + 64px); width: 40px; height: 40px;
+  border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.5); color: var(--tinta-suave); opacity: 0.6; display: grid; place-items: center;
+  transition: background 3s linear; }
+.candado-cargando { background: var(--rosa); opacity: 1; }

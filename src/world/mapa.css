@@ -1,0 +1,24 @@
+.mapa {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  transition: background var(--lento) var(--suave);
+}
+.mapa-fondo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lugar {
+  position: absolute;
+  min-width: var(--toque-min);
+  min-height: var(--toque-min);
+  padding: 12px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, 0) scale(1);
+  transition: transform var(--lento) var(--suave), box-shadow var(--lento) var(--suave);
+}
+.lugar-activo {
+  transform: translate(-50%, 0) scale(1.08);
+  box-shadow: 0 0 0 10px rgba(251, 217, 229, 0.9), 0 0 40px 10px rgba(247, 220, 122, 0.5);
+}
