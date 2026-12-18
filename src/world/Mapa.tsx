@@ -3,6 +3,8 @@ import { audio } from '../audio/engine'
 import { Calma, Chispa, Lia, Roco } from '../characters'
 import type { Pose } from '../characters'
 import './mapa.css'
+import '../coach/ayuda.css'
+import { NOMBRE_LUGAR } from '../content/ayuda'
 
 import type { Lugar } from '../games/tipos'
 
@@ -116,6 +118,7 @@ export function Mapa({ luz = 'manana', alElegir, ruta = [], soloRincon = false, 
       {alTesoro && (
         <button className="lugar tesoro-boton" style={{ left: '7%', top: '76%' }} aria-label="Mi tesoro" onPointerDown={() => { audio.toque(); alTesoro() }}>
           <Cofre />
+          <span className="lugar-cartel" aria-hidden>Su tesoro</span>
         </button>
       )}
     </div>
@@ -133,6 +136,7 @@ function Boton({ lugar, estilo, activo, alTocar, children, ruta, dormido }: {
       onPointerDown={() => alTocar(lugar)} // responde a cualquier dedo: puede haber una palma apoyada o el dedo del adulto en su franja
     >
       {children}
+      <span className="lugar-cartel" aria-hidden>{NOMBRE_LUGAR[lugar]}</span>
     </button>
   )
 }

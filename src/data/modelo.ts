@@ -39,6 +39,8 @@ export interface Ajustes {
   tiempos: Tiempos
   musica: boolean
   efectos: boolean
+  /** Los personajes dicen en voz alta las frases «para leer» (voz del iPad). */
+  voz: boolean
   marcadorRitmo: boolean
   silabasPorSegundo: number
   tamanoFranja: number
@@ -59,6 +61,7 @@ export const AJUSTES_INICIALES: Ajustes = {
   tiempos: { sesionMin: 10, topeDiarioMin: 20, diasSemana: 4 },
   musica: true,
   efectos: true,
+  voz: true,
   marcadorRitmo: true,
   silabasPorSegundo: 3,
   tamanoFranja: 20,

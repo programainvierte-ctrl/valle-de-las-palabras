@@ -44,6 +44,7 @@ Las dos cosas se pueden tener encendidas a la vez.
 
 ## 3. Cómo es una tarde de juego
 
+0. La primera vez que pulséis **Jugar** sale una guía corta de cómo se juega. Podéis volver a verla con el botón **¿Cómo se juega?** de la portada. Al abrir cada juego, las primeras veces, sale una tarjeta para vosotros con lo que hace ella, lo que hacéis vosotros y cuándo acaba; después la tenéis en el botón **?** de la esquina.
 1. Pulsad **Jugar**. Lía saluda. Elegid quién juega y qué nivel de frases (las primeras semanas, N1 o N2).
 2. En el mapa, ella elige adónde ir. Lo que brilla es la propuesta del día, pero todo está abierto.
 3. Abajo tenéis la **franja del adulto**: qué leer, comentar o esperar. Tocad el texto para pasar a la siguiente idea. De vez en cuando os propone un elogio y os recuerda vuestro objetivo de la semana. El **♥** es para cuando la elogiéis: el personaje lo celebra.
@@ -73,6 +74,7 @@ Cuando haya una versión nueva, al abrir la Zona de mayores veréis **«Hay una 
 
 ## 7. Si algo no va
 
+- **Los personajes no hablan:** la app usa la voz en español del iPad. Quitad el modo silencio y subid el volumen. Se puede apagar en Zona de mayores → Ajustes → «Los personajes hablan».
 - **No se oye:** quitad el modo silencio del iPad y subid el volumen. Tocad Jugar de nuevo.
 - **El botón de imprimir o guardar en PDF no hace nada:** usad el botón **Enviar como texto** que hay al lado.
 - **Se ha quedado en blanco:** cerrad la app (deslizad hacia arriba) y abridla otra vez desde el icono.
