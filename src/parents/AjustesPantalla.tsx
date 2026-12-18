@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio } from '../audio/engine'
+import { voz } from '../audio/voz'
 import { guardarAjustes, db, hoy } from '../data/db'
 import { borrarTodo, diasDesde, guardarArchivoCopia, importar, validarCopia } from '../data/copia'
 import type { Ajustes } from '../data/modelo'
@@ -54,6 +55,8 @@ export function AjustesPantalla({ ajustes, alRepasarBienvenida }: { ajustes: Aju
         <h3>Sonido y guion</h3>
         <Interruptor texto="Música" valor={ajustes.musica} alCambiar={(v) => { audio.musica = v; void g({ musica: v }) }} />
         <Interruptor texto="Efectos" valor={ajustes.efectos} alCambiar={(v) => { audio.efectos = v; void g({ efectos: v }) }} />
+        <Interruptor texto="Los personajes hablan (la app lee en voz alta las frases del cuento)" valor={ajustes.voz} alCambiar={(v) => { voz.activa = v; if (!v) voz.callar(); void g({ voz: v }) }} />
+        <p className="m-ayuda">Usa la voz en español del propio iPad. Si no se oye nada, quitad el modo silencio y subid el volumen. Apagadla si preferís leer vosotros todo.</p>
         <Interruptor texto="Marcador de ritmo en las frases para leer" valor={ajustes.marcadorRitmo} alCambiar={(v) => g({ marcadorRitmo: v })} />
         <label className="m-campo">Velocidad del marcador: {ajustes.silabasPorSegundo.toLocaleString('es-ES')} sílabas por segundo
           <input type="range" min={2.5} max={4} step={0.25} value={ajustes.silabasPorSegundo} onChange={(e) => g({ silabasPorSegundo: Number(e.target.value) })} />

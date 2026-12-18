@@ -1,0 +1,48 @@
+/* Explicaciones para los mayores: tarjeta de cada juego y guía de bienvenida. */
+.ayuda-fondo { position: fixed; inset: 0; z-index: 40; background: rgba(46, 58, 102, 0.35); display: grid; place-items: center; padding: 20px; }
+.ayuda-tarjeta, .guia-tarjeta { background: var(--crema); color: var(--tinta); border-radius: 28px; box-shadow: 0 16px 40px rgba(46, 58, 102, 0.25);
+  padding: 24px 30px; width: min(640px, 94vw); max-height: 92dvh; overflow-y: auto; text-align: left; font-size: 19px; line-height: 1.4; }
+.ayuda-tarjeta h2, .guia-tarjeta h2 { margin: 2px 0 8px; font-size: 30px; font-weight: 900; color: var(--rosa-hondo); }
+.ayuda-para { margin: 0; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--tinta-suave); }
+.ayuda-de-que { font-weight: 700; margin: 0 0 12px; }
+.ayuda-tarjeta dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; margin: 0 0 12px; }
+.ayuda-tarjeta dt { font-weight: 900; white-space: nowrap; }
+.ayuda-tarjeta dd { margin: 0; }
+.ayuda-recuerda { font-size: 16px; color: var(--tinta-suave); margin: 0 0 16px; }
+.ayuda-boton { border: none; border-radius: 40px; min-height: 64px; padding: 0 36px; font-size: 24px; font-weight: 900; background: var(--rosa); color: #fff;
+  box-shadow: 0 6px 0 var(--rosa-hondo); display: block; margin-left: auto; }
+.ayuda-boton:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--rosa-hondo); }
+.ayuda-interrogante { position: fixed; z-index: 15; top: calc(env(safe-area-inset-top) + 40px); right: calc(env(safe-area-inset-right) + 28px);
+  width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--rosa-hondo); background: rgba(255, 255, 255, 0.9); color: var(--rosa-hondo);
+  font-size: 34px; font-weight: 900; box-shadow: var(--sombra); }
+
+.guia { min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: linear-gradient(#bfe3f7, #fff1e4 60%, #d7ecc4); }
+.guia-tarjeta { width: min(760px, 94vw); animation: aparecer 600ms var(--suave) both; }
+.guia-texto p { margin: 0 0 10px; }
+.guia-texto ul, .guia-tarjeta > ul { margin: 0 0 10px; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+.guia-dibujos { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin: 4px 0 12px; }
+.guia-franja { margin: 6px auto 14px; max-width: 520px; background: rgba(255, 248, 242, 0.94); border: 2px dashed var(--rosa); border-radius: 18px; padding: 10px 16px;
+  display: flex; flex-direction: column; gap: 2px; font-size: 20px; }
+.guia-franja .franja-etiqueta { font-size: 13px; font-weight: 800; text-transform: uppercase; color: var(--tinta-suave); }
+.guia-franja .franja-pie { font-size: 13px; font-weight: 700; color: var(--rosa-hondo); }
+.guia-botones { display: flex; justify-content: center; gap: 18px; margin: 6px 0 14px; }
+.guia-boton { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; background: #fff; box-shadow: var(--sombra); font-weight: 900; color: var(--rosa-hondo); }
+.guia-boton.rosa { background: var(--rosa-suave); }
+.guia-navegar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
+.guia-navegar .ayuda-boton { margin-left: 0; }
+.guia-navegar .m-boton-sec { min-height: 56px; font-size: 18px; }
+
+/* Nombres bajo los dibujos al elegir juego, y carteles del mapa: los lee el adulto. */
+.tocable-nombre { display: block; margin-top: 6px; font-size: 18px; font-weight: 800; color: var(--tinta); max-width: 200px; line-height: 1.2; }
+.elegir-titulo { position: absolute; top: calc(env(safe-area-inset-top) + 150px); left: 0; right: 0; text-align: center; margin: 0; font-size: 26px; font-weight: 900;
+  color: var(--tinta); text-shadow: 0 1px 0 #fff; }
+.lugar-cartel { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); white-space: nowrap; background: rgba(255, 255, 255, 0.88);
+  border-radius: 14px; padding: 2px 10px; font-size: 15px; font-weight: 800; color: var(--tinta); pointer-events: none; }
+.pista-toca { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 130px); background: rgba(255, 255, 255, 0.9);
+  border-radius: 20px; padding: 8px 18px; font-size: 20px; font-weight: 800; color: var(--rosa-hondo); pointer-events: none; animation: latir 2.4s var(--suave) infinite; }
+@keyframes latir { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .pista-toca, .guia-tarjeta { animation: none; } }
+
+.boton-como { margin-top: 2px; min-height: 52px; padding: 0 24px; border: 3px solid var(--rosa-hondo); border-radius: 26px; background: rgba(255, 255, 255, 0.85);
+  color: var(--rosa-hondo); font-weight: 900; font-size: 19px; }
+.inicio-explica { margin: 0; max-width: 560px; font-size: 17px; color: var(--tinta-suave); }

@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { audio } from '../audio/engine'
 import { Calma, Chispa, Lia, Roco } from '../characters'
 import { Franja } from '../coach/Franja'
+import { AyudaJuego, BotonAyuda, tocaAyuda } from '../coach/Ayuda'
+import { NOMBRE_LUGAR } from '../content/ayuda'
 import { CARTAS_PERSONAJES, MISIONES, sesion as T } from '../content/juegos'
 import { comentario, type Momento } from '../content/comentarios'
 import { elogioPara } from '../content/elogios'
@@ -43,6 +45,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
   const [celebrar, setCelebrar] = useState(0)
   const [pegatina, setPegatina] = useState<{ pegatina: string; coleccionCompleta: boolean } | null>(null)
   const [ahora, setAhora] = useState(Date.now())
+  const [verAyuda, setVerAyuda] = useState(false)
   const severidad = useLiveQuery(() => db.severidad.toArray(), []) ?? []
   const sesionesHoy = useLiveQuery(() => db.sesiones.where('inicio').startsWith(hoy()).toArray(), []) ?? []
   const ayer = useLiveQuery(async () => {
@@ -68,13 +71,13 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
 
   // Franja: saludo y mapa
   useEffect(() => {
-    if (fase === 'saludo') setPropuestas([{ tipo: 'leer', texto: T.saludo(ajustes.nombresPersonajes.lia) }])
+    if (fase === 'saludo') setPropuestas([{ tipo: 'leer', texto: T.saludo(ajustes.nombresPersonajes.lia) }, { tipo: 'nota', texto: 'Para empezar, que ella toque a Lía.' }])
     if (fase === 'mapa') setPropuestas(soloRincon
       ? [{ tipo: 'leer', texto: T.atardecer }]
       : [
           ...(est?.diaDificil ? [{ tipo: 'objetivo' as const, texto: T.diaDificil }] : []),
           ...(adulto?.objetivos.length ? [{ tipo: 'objetivo' as const, texto: textoObjetivo(objetivoDeHoy(adulto.objetivos, est?.juegos.length ?? 0)) }] : []),
-          { tipo: 'nota', texto: 'Elige ella. Lo que brilla es la ruta de hoy · pero todo está abierto.' },
+          { tipo: 'nota', texto: 'Ella elige: que toque a un amigo para ir a sus juegos. Lo que brilla es lo de hoy, pero todo vale.' },
           ...(est?.invitado ? [{ tipo: 'leer' as const, texto: T.invitadoSaludo }] : []),
         ])
   }, [fase, soloRincon]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,9 +95,9 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
     if (!js.length) return // lugar aún sin juegos: el personaje saluda y ya
     setLugar(l)
     if (js.length === 1) abrir(js[0])
-    else setFase('elegir')
+    else { setPropuestas([{ tipo: 'nota', texto: `Juegos de ${NOMBRE_LUGAR[l].replace(/^(Castillo|Estanque|Bosque|Nubes) de /, '')}: dile los nombres y que elija uno tocando su dibujo.` }]); setFase('elegir') }
   }
-  const abrir = (j: ModuloJuego) => { terminando.current = false; abiertoEn.current = Date.now(); nPropuestas.current = 0; setJuego(j); setPropuestas([]); setFase('juego') }
+  const abrir = (j: ModuloJuego) => { setVerAyuda(tocaAyuda(j.id)); terminando.current = false; abiertoEn.current = Date.now(); nPropuestas.current = 0; setJuego(j); setPropuestas([]); setFase('juego') }
   const abiertoEn = useRef(0)
   const nPropuestas = useRef(0)
   const nElogios = useRef(0)
@@ -127,7 +130,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
     const p = await premiarJuego(juego.lugar)
     setPegatina(p)
     audio.celebracion()
-    setPropuestas([{ tipo: 'leer', texto: T.pegatina }])
+    setPropuestas([{ tipo: 'leer', texto: T.pegatina }, { tipo: 'nota', texto: 'Toca la pegatina para volver al mapa. La guarda en su tesoro (el cofre del mapa).' }])
     setFase('pegatina')
   }
 
@@ -143,7 +146,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
     // De vez en cuando, un personaje le deja una carta que el adulto lee en voz alta (§11.1).
     if (Math.random() < 0.4) {
       const c = CARTAS_PERSONAJES[Math.floor(Math.random() * CARTAS_PERSONAJES.length)]
-      setCarta(c); setPropuestas([{ tipo: 'leer', texto: c.texto }]); setFase('carta'); return
+      setCarta(c); setPropuestas([{ tipo: 'leer', texto: c.texto }, { tipo: 'nota', texto: 'Una carta de un amigo. Cuando acabéis, toca la carta para terminar.' }]); setFase('carta'); return
     }
     setFase('cierre')
   }
@@ -164,7 +167,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
   } : null
 
   const franja = adulto && fase !== 'quien' && fase !== 'cierre' && (
-    <Franja propuestas={propuestas.map(nombrar)} lado={adulto.lado} tamano={ajustes.tamanoFranja} marcador={ajustes.marcadorRitmo} sps={ajustes.silabasPorSegundo}
+    <Franja propuestas={propuestas.map(nombrar)} hablar={ajustes.voz && !(fase === 'juego' && verAyuda)} lado={adulto.lado} tamano={ajustes.tamanoFranja} marcador={ajustes.marcadorRitmo} sps={ajustes.silabasPorSegundo}
       alElogiar={() => { setCelebrar((c) => c + 1); audio.celebracion(); if (lidcombe && fase === 'juego') void contar('elogio', 'sesion') }}
       alMantener={lidcombe && ajustes.interruptores.feedbackTartamudeo ? () => void contar('reconocer-tart', 'sesion') : undefined} />
   )
@@ -177,6 +180,7 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
             <Tocable etiqueta="Lía" alTocar={() => setFase('quien')}><Lia pose="saludando" tamano={190} /></Tocable>
             <Calma pose="saludando" tamano={170} /><Roco pose="saludando" tamano={200} /><Chispa pose="saludando" tamano={150} />
           </div>
+          <p className="pista-toca">👆 Toca a Lía para empezar</p>
         </Escena>
       )}
       {fase === 'quien' && (
@@ -190,19 +194,25 @@ export function Sesion({ ajustes, alSalir, alMayores }: { ajustes: Ajustes; alSa
       )}
       {fase === 'elegir' && lugar && (
         <Escena lugar={lugar} alCasita={() => setFase('mapa')}>
+          <h2 className="elegir-titulo">{NOMBRE_LUGAR[lugar]} · elegid un juego</h2>
           <div className={`juego-fila ${juegosDeLugar(lugar, ajustes).length > 3 ? 'muchos' : ''}`}>
             {juegosDeLugar(lugar, ajustes).map((j) => (
-              <Tocable key={j.id} etiqueta={j.nombre} alTocar={() => abrir(j)}><Dibujo id={j.icono ?? 'flor'} tamano={juegosDeLugar(lugar, ajustes).length > 3 ? 130 : 170} /></Tocable>
+              <Tocable key={j.id} etiqueta={j.nombre} alTocar={() => abrir(j)}>
+                <Dibujo id={j.icono ?? 'flor'} tamano={juegosDeLugar(lugar, ajustes).length > 3 ? 120 : 160} />
+                <span className="tocable-nombre">{j.nombre}</span>
+              </Tocable>
             ))}
           </div>
         </Escena>
       )}
       {fase === 'juego' && juego && ctx && <RedDeSeguridad key={juego.id} alFallar={() => { setJuego(null); setFase('mapa') }}><juego.Componente ctx={ctx} /></RedDeSeguridad>}
+      {fase === 'juego' && juego && (verAyuda ? <AyudaJuego juego={juego} alCerrar={() => setVerAyuda(false)} /> : <BotonAyuda alTocar={() => setVerAyuda(true)} />)}
       {fase === 'pegatina' && pegatina && (
         <Escena lugar={juego?.lugar ?? 'castillo'} alCasita={() => setFase('mapa')}>
           <Tocable etiqueta="Pegatina" clase="pegatina aparece" alTocar={() => setFase('mapa')}>
             <Dibujo id={dibujoDePegatina(pegatina.pegatina)} tamano={240} />
           </Tocable>
+          <p className="pista-toca">¡Pegatina nueva! Tócala para volver al mapa</p>
           {pegatina.coleccionCompleta && <div className="fiesta" aria-hidden>{[...Array(12)].map((_, i) => <span key={i} style={{ left: `${8 + i * 7.5}%`, animationDelay: `${i * 0.3}s` }} />)}</div>}
         </Escena>
       )}
@@ -252,6 +262,7 @@ function Quien({ ajustes, sugerirDificil, usadoHoyMin, alEmpezar, alSalir }: {
   return (
     <main className="mayores quien">
       <h2>¿Quién juega hoy?</h2>
+      <p className="m-ayuda" style={{ fontSize: 18 }}>Esta pantalla es para ti. Toca tu nombre y pulsa <strong>Al valle</strong>. Si es la primera vez, deja lo demás como está.</p>
       <div className="m-fila">
         {ajustes.adultos.map((a) => (
           <button key={a.id} className={`m-opcion quien-adulto ${adulto === a.id ? 'sel' : ''}`} onClick={() => setAdulto(a.id)}>

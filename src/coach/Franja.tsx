@@ -1,21 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Lado } from '../data/modelo'
 import type { Propuesta } from '../games/tipos'
+import { voz } from '../audio/voz'
 import { cronograma, trocear } from './silabas'
 import './franja.css'
 
+/** Qué hacer con cada frase, dicho para alguien que nunca ha usado la app. */
 const ETIQUETA: Record<Propuesta['tipo'], string> = {
-  leer: 'Lee en voz alta', comentario: 'Comenta y espera', eleccion: 'Pregunta y espera', hueco: 'Deja el hueco y espera',
-  elogio: 'Si quieres, elogia', objetivo: 'Tu objetivo', nota: 'Para ti',
+  leer: '📖 Léeselo en voz alta', comentario: '💬 Díselo tú y espera', eleccion: '❓ Pregúntaselo y espera su respuesta',
+  hueco: '⏸ Empieza la frase y deja que ella la acabe', elogio: '♥ Si quieres, dile esto', objetivo: '🎯 Tu objetivo (no se lee)', nota: '💡 Solo para ti (no se lee)',
 }
+const ETIQUETA_VOZ = '🔊 Lo dice el personaje · podéis repetirlo'
 
 /**
  * Franja del adulto: estrecha, en su lado, una propuesta cada vez (máx. 2 líneas).
  * - Tocar el texto = «ha terminado su turno»: respiro de 2 s y siguiente propuesta.
  * - Botón corazón = «acabo de elogiar»: celebración suave del personaje.
  */
-export function Franja({ propuestas, lado, tamano, marcador, sps, alElogiar, alMantener }: {
+export function Franja({ propuestas, lado, tamano, marcador, sps, alElogiar, alMantener, hablar = false }: {
   propuestas: Propuesta[]; lado: Lado; tamano: number; marcador: boolean; sps: number; alElogiar: () => void
+  /** La app dice en voz alta las frases «para leer». */
+  hablar?: boolean
   /** Solo Lidcombe con feedback de tartamudeo activado: pulsación mantenida = contador discreto, sin efecto en pantalla. */
   alMantener?: () => void
 }) {
@@ -35,6 +40,13 @@ export function Franja({ propuestas, lado, tamano, marcador, sps, alElogiar, alM
   const clave = propuestas.map((p) => p.texto).join('|')
   useEffect(() => { setI(0); setRespiro(false) }, [clave])
   const actual = propuestas[Math.min(i, propuestas.length - 1)]
+  const indice = Math.min(i, propuestas.length - 1)
+  const habla = hablar && voz.disponible && actual?.tipo === 'leer'
+  // Cada frase «para leer» la dice el personaje una vez, al aparecer.
+  useEffect(() => {
+    if (habla && actual && !respiro) voz.decir(actual.texto)
+  }, [clave, indice, habla, respiro]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => voz.callar(), [])
 
   const siguiente = () => {
     if (respiro || propuestas.length <= 1) return
@@ -47,11 +59,13 @@ export function Franja({ propuestas, lado, tamano, marcador, sps, alElogiar, alM
       <button className="franja-texto" onClick={siguiente} aria-label="Siguiente propuesta">
         {respiro ? <Hoja /> : actual && (
           <>
-            <span className="franja-etiqueta">{ETIQUETA[actual.tipo]}</span>
+            <span className="franja-etiqueta">{habla ? ETIQUETA_VOZ : ETIQUETA[actual.tipo]}</span>
             <Guion texto={actual.texto} marcador={marcador && actual.tipo === 'leer'} sps={sps} />
+            {propuestas.length > 1 && <span className="franja-pie">Toca aquí para ver la siguiente ({indice + 1} de {propuestas.length}) ›</span>}
           </>
         )}
       </button>
+      {habla && <button className="franja-oir" onClick={() => voz.decir(actual.texto)} aria-label="Volver a oír">🔊</button>}
       <button className="franja-elogio" onClick={tocarCorazon} onPointerDown={empezarPulsar} onPointerUp={soltar} onPointerLeave={soltar} onPointerCancel={soltar}
         onContextMenu={(e) => e.preventDefault()} aria-label="Acabo de elogiar">♥</button>
     </aside>
